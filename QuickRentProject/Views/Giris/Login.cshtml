@@ -1,0 +1,125 @@
+﻿@model QuickRentProject.Models.ViewModels.LoginViewModel
+@{
+    Layout = null;
+    ViewData["Title"] = "Giriş Sayfası";
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Giriş Yap — RentManager</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
+</head>
+<body>
+
+    <div class="login-page">
+
+        <!-- Arka plan parlaması -->
+        <div class="login-glow"></div>
+
+        <!-- Kart -->
+        <div class="login-card">
+
+            <!-- Logo ikonu -->
+            <div class="login-logo">
+                <i class="fa-solid fa-car-side"></i>
+            </div>
+
+            <!-- Başlık -->
+            <h1 class="login-title">CarRental Ops</h1>
+            <p class="login-subtitle">Filonuzu yönetmek için giriş yapın</p>
+
+            <!-- Hata mesajı -->
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="login-error">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    @foreach (var error in ViewData.ModelState.Values
+                        .SelectMany(v => v.Errors))
+                    {
+                        <span>@error.ErrorMessage</span>
+                    }
+                </div>
+            }
+
+            <!-- Form -->
+            <form asp-action="Login" asp-controller="Giris" method="post" autocomplete="off">
+                @Html.AntiForgeryToken()
+
+                <!-- E-posta -->
+                <div class="form-group">
+                    <label asp-for="eposta">Kullanıcı Adı / E-posta</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-user input-icon"></i>
+                        <input asp-for="eposta"
+                               type="email"
+                               class="form-input"
+                               placeholder="Kullanıcı adınızı girin" />
+                    </div>
+                    <span asp-validation-for="eposta" class="field-error"></span>
+                </div>
+
+                <!-- Şifre -->
+                <div class="form-group">
+                    <label asp-for="sifre">Şifre</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-lock input-icon"></i>
+                        <input asp-for="sifre"
+                               type="password"
+                               id="passwordInput"
+                               class="form-input"
+                               placeholder="Şifrenizi girin" />
+                        <button type="button" class="toggle-password" onclick="togglePassword()">
+                            <i class="fa-solid fa-eye" id="eyeIcon"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="sifre" class="field-error"></span>
+                </div>
+
+                <!-- Şifremi unuttum -->
+                <div class="forgot-row">
+                    <a href="#" class="forgot-link">Şifremi unuttum</a>
+                </div>
+
+                <!-- Giriş Butonu -->
+                <button type="submit" class="btn-login">
+                    Giriş Yap
+                </button>
+
+            </form>
+
+            <!-- Alt bilgi -->
+            <p class="login-footer-text">
+                Hesabınız yok mu?
+                <a asp-action="KayitOl" asp-controller="Giris" class="contact-link">
+                    Hesap Oluştur.
+                </a>
+            </p>
+
+        </div>
+
+        <!-- Sayfa alt footer -->
+        <p class="page-footer">
+            &copy; @DateTime.Now.Year Araç Kiralama Sistemi. Tüm hakları saklıdır.
+        </p>
+
+    </div>
+
+    <script>
+        function togglePassword() {
+            const input = document.getElementById('passwordInput');
+            const icon  = document.getElementById('eyeIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+    </script>
+
+</body>
+</html>

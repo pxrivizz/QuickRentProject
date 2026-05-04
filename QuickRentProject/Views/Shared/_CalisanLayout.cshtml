@@ -1,0 +1,113 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — RentManager</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/calisan.css" asp-append-version="true" />
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="employee-body">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar">
+
+        <!-- Kullanıcı profili (üstte avatar) -->
+        <div class="sidebar-profile">
+            <div class="sidebar-profile-avatar">
+                @*{
+                    var ad = Context.Session.GetString("UserAd") ?? "A";
+                    var soyad = Context.Session.GetString("UserSoyad") ?? "M";
+                }
+                @ad[0]@soyad[0]*@
+            </div>
+            <div class="sidebar-profile-info">
+              @*  <span class="sidebar-profile-name">@Context.Session.GetString("UserAd") @Context.Session.GetString("UserSoyad")</span>*@
+                <span class="sidebar-profile-role">Filo Çalışanı</span>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="sidebar-nav">
+            <a asp-controller="Employee" asp-action="Dashboard"
+               class="nav-item @(ViewData["ActiveMenu"]?.ToString() == "panel" ? "active" : "")">
+                <i class="fa-solid fa-table-columns"></i>
+                <span>Panel</span>
+            </a>
+
+            <a asp-controller="Reservations" asp-action="Index"
+               class="nav-item @(ViewData["ActiveMenu"]?.ToString() == "rezervasyonlar" ? "active" : "")">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Rezervasyonlar</span>
+            </a>
+
+            <a asp-controller="Customers" asp-action="Index"
+               class="nav-item @(ViewData["ActiveMenu"]?.ToString() == "musteriler" ? "active" : "")">
+                <i class="fa-solid fa-users"></i>
+                <span>Müşteriler</span>
+            </a>
+
+            <a asp-controller="Logs" asp-action="Index"
+               class="nav-item @(ViewData["ActiveMenu"]?.ToString() == "raporlar" ? "active" : "")">
+                <i class="fa-solid fa-file-lines"></i>
+                <span>Raporlar</span>
+            </a>
+
+            <a asp-controller="Employee" asp-action="Settings"
+               class="nav-item @(ViewData["ActiveMenu"]?.ToString() == "ayarlar" ? "active" : "")">
+                <i class="fa-solid fa-gear"></i>
+                <span>Ayarlar</span>
+            </a>
+        </nav>
+
+        <!-- Çıkış (en altta) -->
+        <div class="sidebar-bottom">
+            <a asp-controller="Account" asp-action="Logout" class="nav-item nav-logout">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Çıkış Yap</span>
+            </a>
+        </div>
+
+    </aside>
+
+    <!-- ===== ANA İÇERİK ===== -->
+    <div class="main-wrapper">
+
+        <!-- Üst Bar -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <h1 class="topbar-title">@ViewData["Title"]</h1>
+                @if (ViewData["Subtitle"] != null)
+                {
+                    <p class="topbar-subtitle">@ViewData["Subtitle"]</p>
+                }
+            </div>
+
+            <div class="topbar-right">
+                <!-- Arama -->
+                <div class="topbar-search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Araç ara..." />
+                </div>
+
+                <!-- Bildirim -->
+                <button class="topbar-icon-btn">
+                    <i class="fa-solid fa-bell"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Sayfa İçeriği -->
+        <main class="page-content">
+            @RenderBody()
+        </main>
+
+    </div>
+
+    <script src="~/js/employee.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

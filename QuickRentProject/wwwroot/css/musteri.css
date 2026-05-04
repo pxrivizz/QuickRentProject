@@ -1,0 +1,404 @@
+﻿/* ============================================================
+   customer.css — Kiralama Paneli (Müşteri)
+   Tasarım: Sidebar yok, üst navbar + filtre bar + araç kartları
+   ============================================================ */
+
+:root {
+    --bg: #0f1117;
+    --navbar-bg: #141820;
+    --filter-bg: #141820;
+    --card-bg: #1a1f2e;
+    --card-bg-hover: #1f2640;
+    --card-border: #232b3e;
+    --text-primary: #e8eaf0;
+    --text-secondary: #8892a4;
+    --text-muted: #5a6478;
+    --accent-blue: #3b82f6;
+    --accent-green: #10b981;
+    --accent-amber: #f59e0b;
+    --accent-red: #ef4444;
+    --accent-purple: #8b5cf6;
+    --navbar-height: 64px;
+    --filter-height: 56px;
+    --radius: 12px;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body.customer-body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    font-size: 14px;
+}
+
+/* ===== NAVBAR ===== */
+.customer-navbar {
+    height: var(--navbar-height);
+    background: var(--navbar-bg);
+    border-bottom: 1px solid var(--card-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+/* Logo */
+.customer-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.customer-logo-icon {
+    width: 34px;
+    height: 34px;
+    background: linear-gradient(135deg, #3b82f6, #06b6d4);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 16px;
+}
+
+.customer-logo-text {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+/* Sağ: ikon + kullanıcı */
+.customer-navbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.icon-btn {
+    width: 36px;
+    height: 36px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.15s;
+}
+
+    .icon-btn:hover {
+        color: var(--text-primary);
+    }
+
+.customer-user {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px 6px 6px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+}
+
+.customer-user-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #2a3550;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent-blue);
+}
+
+.customer-user-name {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+    line-height: 1.2;
+}
+
+.customer-user-role {
+    display: block;
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+/* ===== FİLTRE BARI ===== */
+.filter-bar {
+    background: var(--filter-bg);
+    border-bottom: 1px solid var(--card-border);
+    padding: 0 28px;
+}
+
+.filter-bar-inner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: var(--filter-height);
+    overflow-x: auto;
+}
+
+.filter-bar-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    padding-right: 8px;
+    border-right: 1px solid var(--card-border);
+    margin-right: 4px;
+}
+
+/* Filtre dropdown */
+.filter-select {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 13px;
+    padding: 6px 30px 6px 12px;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238892a4' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    white-space: nowrap;
+    min-width: 150px;
+}
+
+    .filter-select:focus {
+        outline: none;
+        border-color: var(--accent-blue);
+    }
+
+/* Arama */
+.filter-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 6px 14px;
+    min-width: 220px;
+}
+
+    .filter-search i {
+        color: var(--text-secondary);
+        font-size: 13px;
+    }
+
+    .filter-search input {
+        background: none;
+        border: none;
+        outline: none;
+        color: var(--text-primary);
+        font-size: 13px;
+        width: 100%;
+    }
+
+        .filter-search input::placeholder {
+            color: var(--text-secondary);
+        }
+
+/* Yükle butonu */
+.btn-load-more-filter {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: var(--accent-blue);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: none;
+    margin-left: auto;
+    flex-shrink: 0;
+    transition: opacity 0.15s;
+}
+
+    .btn-load-more-filter:hover {
+        opacity: 0.85;
+    }
+
+/* ===== ANA İÇERİK ===== */
+.customer-content {
+    padding: 28px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* ===== ARAÇ KARTI GRID ===== */
+.vehicle-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 20px;
+}
+
+/* ===== TEK ARAÇ KARTI ===== */
+.vehicle-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+    cursor: pointer;
+}
+
+    .vehicle-card:hover {
+        transform: translateY(-3px);
+        border-color: rgba(59,130,246,0.3);
+    }
+
+/* Fotoğraf alanı */
+.vehicle-card-image {
+    position: relative;
+    height: 180px;
+    overflow: hidden;
+    background: #1a2236;
+}
+
+    .vehicle-card-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s;
+    }
+
+.vehicle-card:hover .vehicle-card-image img {
+    transform: scale(1.04);
+}
+
+/* Durum rozeti (fotoğraf üzerinde) */
+.vehicle-card-status {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.status-available-card {
+    background: rgba(16,185,129,0.9);
+    color: #fff;
+}
+
+.status-rented-card {
+    background: rgba(239,68,68,0.9);
+    color: #fff;
+}
+
+.status-maintenance-card {
+    background: rgba(245,158,11,0.9);
+    color: #fff;
+}
+
+/* Kart içerik */
+.vehicle-card-body {
+    padding: 16px;
+}
+
+.vehicle-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.vehicle-card-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.vehicle-card-year {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+}
+
+.vehicle-card-price {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent-blue);
+    white-space: nowrap;
+}
+
+    .vehicle-card-price span {
+        font-size: 11px;
+        font-weight: 400;
+        color: var(--text-secondary);
+    }
+
+/* Özellikler */
+.vehicle-card-specs {
+    display: flex;
+    gap: 14px;
+    padding-top: 10px;
+    border-top: 1px solid var(--card-border);
+}
+
+.spec-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+    .spec-item i {
+        font-size: 11px;
+    }
+
+/* ===== DAHA FAZLA YÜKLEbutonu (altta, ortada) ===== */
+.load-more-center {
+    display: flex;
+    justify-content: center;
+    margin-top: 32px;
+}
+
+.btn-load-more {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 28px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--card-border);
+    border-radius: 30px;
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+    .btn-load-more:hover {
+        background: rgba(255,255,255,0.1);
+    }

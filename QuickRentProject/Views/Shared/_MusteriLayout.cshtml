@@ -1,0 +1,72 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Kiralama Paneli</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/musteri.css" asp-append-version="true" />
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="customer-body">
+
+    <!-- ===== ÜST NAVBAR ===== -->
+    <header class="customer-navbar">
+
+        <!-- Logo -->
+        <div class="customer-logo">
+            <div class="customer-logo-icon">
+                <i class="fa-solid fa-water"></i>
+            </div>
+            <span class="customer-logo-text">Kiralama Paneli</span>
+        </div>
+
+        <!-- Sağ taraf: bildirim, ayar, kullanıcı -->
+        <div class="customer-navbar-right">
+            <button class="icon-btn">
+                <i class="fa-solid fa-bell"></i>
+            </button>
+            <button class="icon-btn">
+                <i class="fa-solid fa-gear"></i>
+            </button>
+            <div class="customer-user">
+                <div class="customer-user-avatar">
+                    @{
+                        var ad = Context.Session.GetString("UserAd") ?? "A";
+                        var soyad = Context.Session.GetString("UserSoyad") ?? "M";
+                    }
+                    @ad[0]@soyad[0]
+                </div>
+                <div class="customer-user-info">
+                    <span class="customer-user-name">@Context.Session.GetString("UserAd") @Context.Session.GetString("UserSoyad")</span>
+                    <span class="customer-user-role">Müşteri</span>
+                </div>
+            </div>
+        </div>
+
+    </header>
+
+    @if (IsSectionDefined("Filters"))
+    {
+        <div class="filter-bar">
+            <div class="filter-bar-inner">
+                <div class="filter-bar-label">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>FİLTRELER</span>
+                </div>
+                @await RenderSectionAsync("Filters", required: false)
+            </div>
+        </div>
+    }
+
+    <!-- ===== ANA İÇERİK ===== -->
+    <main class="customer-content">
+        @RenderBody()
+    </main>
+
+    <script src="~/js/customer.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

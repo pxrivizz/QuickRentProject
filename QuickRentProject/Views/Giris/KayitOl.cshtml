@@ -1,0 +1,147 @@
+﻿@model QuickRentProject.Models.ViewModels.RegisterViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kayıt Ol — RentManager</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/register.css" asp-append-version="true" />
+</head>
+<body>
+
+<div class="login-page">
+    <div class="login-glow"></div>
+
+    <div class="login-card register-card">
+
+        <!-- Logo -->
+        <div class="login-logo">
+            <i class="fa-solid fa-car-side"></i>
+        </div>
+
+        <h1 class="login-title">Hesap Oluştur</h1>
+        <p class="login-subtitle">Araç kiralama sistemine kayıt olun</p>
+
+        <!-- Genel hata mesajı -->
+        @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ContainsKey(""))
+        {
+            <div class="login-error">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span>@ViewData.ModelState[""].Errors[0].ErrorMessage</span>
+            </div>
+        }
+
+        <!-- Form -->
+        <form asp-action="KayitOl" form asp-controller="Giris" method="post">
+            @Html.AntiForgeryToken()
+
+            <!-- Ad & Soyad (yan yana) -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="ad">Ad</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-user input-icon"></i>
+                        <input asp-for="ad" class="form-input" placeholder="Adınızı girin" />
+                    </div>
+                    <span asp-validation-for="ad" class="field-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="soyad">Soyad</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-user input-icon"></i>
+                        <input asp-for="soyad" class="form-input" placeholder="Soyadınızı girin" />
+                    </div>
+                    <span asp-validation-for="soyad" class="field-error"></span>
+                </div>
+            </div>
+
+            <!-- E-posta -->
+            <div class="form-group">
+                <label asp-for="eposta">E-posta</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-envelope input-icon"></i>
+                    <input asp-for="eposta" type="email" class="form-input" placeholder="ornek@email.com" />
+                </div>
+                <span asp-validation-for="eposta" class="field-error"></span>
+            </div>
+
+            <!-- Telefon -->
+            <div class="form-group">
+                <label asp-for="telefon">Telefon</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-phone input-icon"></i>
+                    <input asp-for="telefon" type="tel" class="form-input" placeholder="+90 5xx xxx xx xx" />
+                </div>
+                <span asp-validation-for="telefon" class="field-error"></span>
+            </div>
+
+            <!-- Şifre -->
+            <div class="form-group">
+                <label asp-for="sifre">Şifre</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-lock input-icon"></i>
+                    <input asp-for="sifre" type="password" id="passInput" class="form-input" placeholder="En az 6 karakter" />
+                    <button type="button" class="toggle-password" onclick="togglePass('passInput', 'eyeIcon1')">
+                        <i class="fa-solid fa-eye" id="eyeIcon1"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="sifre" class="field-error"></span>
+            </div>
+
+            <!-- Şifre Tekrar -->
+            <div class="form-group">
+                <label asp-for="sifreTekrar">Şifre Tekrar</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-lock input-icon"></i>
+                    <input asp-for="sifreTekrar" type="password" id="passConfirm" class="form-input" placeholder="Şifrenizi tekrar girin" />
+                    <button type="button" class="toggle-password" onclick="togglePass('passConfirm', 'eyeIcon2')">
+                        <i class="fa-solid fa-eye" id="eyeIcon2"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="sifreTekrar" class="field-error"></span>
+            </div>
+
+            <!-- Kayıt Butonu -->
+            <button type="submit" class="btn-login" style="margin-top: 8px;">
+                Kayıt Ol
+            </button>
+
+        </form>
+
+        <!-- Giriş linki -->
+        <p class="login-footer-text">
+            Zaten hesabınız var mı?
+            <a asp-controller="Giris" asp-action="Login" class="contact-link">
+                Giriş yapın
+            </a>
+        </p>
+
+    </div>
+
+    <p class="page-footer">
+        &copy; @DateTime.Now.Year Araç Kiralama Sistemi. Tüm hakları saklıdır.
+    </p>
+</div>
+
+<script>
+    function togglePass(inputId, iconId) {
+        const input = document.getElementById(inputId);
+        const icon  = document.getElementById(iconId);
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.replace('fa-eye', 'fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.replace('fa-eye-slash', 'fa-eye');
+        }
+    }
+</script>
+
+</body>
+</html>

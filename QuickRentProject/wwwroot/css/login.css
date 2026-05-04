@@ -1,0 +1,253 @@
+﻿/* ============================================================
+   login.css — Giriş Sayfası
+   Tasarım: Koyu gradient arka plan + ortada şeffaf kart
+   ============================================================ */
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #0d1117;
+    min-height: 100vh;
+}
+
+/* ===== TAM SAYFA ===== */
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    position: relative;
+    /* Tasarımdaki koyu mavi-gri gradient */
+    background: radial-gradient(ellipse at 50% 0%, #0d2137 0%, #0a1628 40%, #060e1a 100%);
+    overflow: hidden;
+}
+
+/* Arka plan parlaması (tasarımdaki o mavi ışıma) */
+.login-glow {
+    position: absolute;
+    top: -120px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 400px;
+    background: radial-gradient(ellipse, rgba(37, 99, 235, 0.15) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+/* ===== KART ===== */
+.login-card {
+    width: 100%;
+    max-width: 440px;
+    background: rgba(22, 29, 46, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 44px 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* Logo ikonu */
+.login-logo {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+}
+
+/* Başlık */
+.login-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #e8eaf0;
+    margin-bottom: 8px;
+}
+
+.login-subtitle {
+    font-size: 14px;
+    color: #8892a4;
+    margin-bottom: 32px;
+    text-align: center;
+}
+
+/* Hata kutusu */
+.login-error {
+    width: 100%;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 12px 14px;
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    border-radius: 8px;
+    color: #f87171;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+    .login-error i {
+        margin-top: 1px;
+        flex-shrink: 0;
+    }
+
+/* ===== FORM ===== */
+form {
+    width: 100%;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: #c8cdd8;
+    margin-bottom: 8px;
+}
+
+/* Input sarmalayıcı (ikon + input + göz butonu) */
+.input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    transition: border-color 0.2s;
+}
+
+    .input-wrapper:focus-within {
+        border-color: #3b82f6;
+    }
+
+.input-icon {
+    color: #8892a4;
+    font-size: 15px;
+    padding: 10px 12px 10px 4px;
+    flex-shrink: 0;
+}
+
+.form-input {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    color: #e8eaf0;
+    font-size: 14px;
+    padding: 10px 0;
+    caret-color: #3b82f6;
+}
+
+    .form-input::placeholder {
+        color: #4a5568;
+    }
+
+/* Şifreyi göster butonu */
+.toggle-password {
+    background: none;
+    border: none;
+    color: #8892a4;
+    cursor: pointer;
+    padding: 10px 4px;
+    font-size: 14px;
+    transition: color 0.15s;
+}
+
+    .toggle-password:hover {
+        color: #c8cdd8;
+    }
+
+/* Alan hata metni */
+.field-error {
+    display: block;
+    font-size: 12px;
+    color: #f87171;
+    margin-top: 5px;
+    min-height: 16px;
+}
+
+/* Şifremi unuttum */
+.forgot-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 24px;
+    margin-top: -4px;
+}
+
+.forgot-link {
+    font-size: 13px;
+    color: #3b82f6;
+    text-decoration: none;
+    transition: color 0.15s;
+}
+
+    .forgot-link:hover {
+        color: #60a5fa;
+    }
+
+/* ===== GİRİŞ BUTONU ===== */
+.btn-login {
+    width: 100%;
+    padding: 13px;
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    letter-spacing: 0.02em;
+    box-shadow: 0 4px 16px rgba(37, 99, 235, 0.35);
+}
+
+    .btn-login:hover {
+        opacity: 0.9;
+    }
+
+    .btn-login:active {
+        transform: scale(0.99);
+    }
+
+/* Alt bilgi metni */
+.login-footer-text {
+    margin-top: 24px;
+    font-size: 13px;
+    color: #8892a4;
+    text-align: center;
+}
+
+.contact-link {
+    color: #3b82f6;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+    .contact-link:hover {
+        color: #60a5fa;
+    }
+
+/* Sayfa footer */
+.page-footer {
+    position: absolute;
+    bottom: 20px;
+    font-size: 12px;
+    color: #3d4a5c;
+    text-align: center;
+}
