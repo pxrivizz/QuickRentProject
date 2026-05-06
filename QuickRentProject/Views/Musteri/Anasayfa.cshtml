@@ -54,7 +54,6 @@
 <div class="vehicle-grid">
     @foreach (var arac in Model.Arabalar)
     {
-        // RZ1010 Fix: @{ } bloğunu kaldırdık, değişkeni doğrudan tanımlıyoruz.
         var statusClass = arac.Durum switch
         {
             "Müsait"  => "status-available-card",
@@ -67,9 +66,9 @@
 
             <!-- Fotoğraf -->
             <div class="vehicle-card-image">
-                @if (!string.IsNullOrEmpty(arac.FotografUrl))
+                @if (!string.IsNullOrEmpty(arac.FotoUrl))
                 {
-                    <img src="@arac.FotografUrl" alt="@arac.Marka @arac.Model" />
+                    <img src="@arac.FotoUrl" alt="@arac.Marka @arac.Model" />
                 }
                 else
                 {
@@ -87,8 +86,7 @@
                     <div>
                         <div class="vehicle-card-name">@arac.Marka @arac.Model</div>
                         <div class="vehicle-card-year">
-                            @* Not: Eğer Yil int ise .Year'ı silebilirsin *@
-                            @arac.Yil • @arac.Tip
+                            @arac.Yil.Year • @arac.Tip
                         </div>
                     </div>
                     <div>
@@ -105,6 +103,10 @@
                         <i class="fa-solid fa-gauge"></i>
                         @arac.Kilometre.ToString("N0") km
                     </div>
+                        <div class="spec-item">
+                            <i class="fa-solid fa-circle-info"></i>
+                            @arac.Aciklama
+                        </div>
                 </div>
 
                 <!-- Kiralama butonu -->

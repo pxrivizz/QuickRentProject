@@ -28,7 +28,9 @@ public partial class Arabalar
     public DateTime OlusturmaTarihi { get; set; }
 
     public DateTime? SonDegisiklik { get; set; }
-    public string? FotografUrl { get; set; }
+
+    public string? Vin { get; set; }
+    public string? FotoUrl { get; set; }
 
     public virtual ICollection<Kiralamalar> Kiralamalars { get; set; } = new List<Kiralamalar>();
 }

@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using QuickRentProject.Data;
+using QuickRentProject.Models;
 using QuickRentProject.Models.Entities;
 using QuickRentProject.Models.ViewModels;
 
@@ -77,7 +78,7 @@ namespace QuickRentProject.Controllers
                 }
                 else if (kullanici.Rol == "Calisan")
                 {
-                    return RedirectToAction("Anasayfa", "Araba");
+                    return RedirectToAction("Anasayfa", "Calisan");
                 }
                 else
                 {
@@ -88,7 +89,12 @@ namespace QuickRentProject.Controllers
 
             return View(model);
         }
-
+        [HttpGet]
+        public IActionResult CikisYap()
+        {
+            HttpContext.Session.Clear();
+            return RedirectToAction("Login", "Giris");
+        }
 
 
 

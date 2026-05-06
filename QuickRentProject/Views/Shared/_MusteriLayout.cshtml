@@ -13,7 +13,7 @@
 <body class="customer-body">
 
     <!-- ===== ÜST NAVBAR ===== -->
-    <header class="customer-navbar">
+    <header class="customer-navbar"> 
 
         <!-- Logo -->
         <div class="customer-logo">
@@ -31,16 +31,19 @@
             <button class="icon-btn">
                 <i class="fa-solid fa-gear"></i>
             </button>
+                <a class="icon-btn" asp-action="CikisYap" asp-controller="Giris" title = "Çıkış Yap">
+                    <i class="fa-solid fa-arrow-right-from-bracket" ></i>
+                </a>
             <div class="customer-user">
                 <div class="customer-user-avatar">
                     @{
-                        var ad = Context.Session.GetString("UserAd") ?? "A";
-                        var soyad = Context.Session.GetString("UserSoyad") ?? "M";
+                        var ad = Context.Session.GetString("KullaniciAd") ?? "A";
+                        var soyad = Context.Session.GetString("KullaniciSoyad") ?? "M";
                     }
                     @ad[0]@soyad[0]
                 </div>
                 <div class="customer-user-info">
-                    <span class="customer-user-name">@Context.Session.GetString("UserAd") @Context.Session.GetString("UserSoyad")</span>
+                    <span class="customer-user-name">@Context.Session.GetString("KullaniciAd") @Context.Session.GetString("KullaniciSoyad")</span>
                     <span class="customer-user-role">Müşteri</span>
                 </div>
             </div>

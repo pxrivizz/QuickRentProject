@@ -5,10 +5,10 @@ using QuickRentProject.Models.ViewModels;
 
 namespace QuickRentProject.Controllers
 {
-    public class ArabaController : Controller
+    public class CalisanController : Controller
     {
         private readonly QuickRentDbContext context;
-        public ArabaController(QuickRentDbContext _context)
+        public CalisanController(QuickRentDbContext _context)
         {
             context = _context;
         }
@@ -19,7 +19,7 @@ namespace QuickRentProject.Controllers
             var gidenVeri = new AnasayfaViewModel
             {
                 KullaniciRolu = "Calisan", // Test amacli veri yaptım asıl seyi session ile yapıcam.
-                arabalars = context.Arabalars.ToList(),
+                arabalars = context.Arabalars.ToList()
             };
             return View(gidenVeri);
         }

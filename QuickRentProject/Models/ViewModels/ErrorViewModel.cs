@@ -1,4 +1,4 @@
-namespace QuickRentProject.Models
+namespace QuickRentProject.Models.ViewModels
 {
     public class ErrorViewModel
     {

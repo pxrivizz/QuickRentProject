@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using QuickRentProject.Models;
+using QuickRentProject.Models.ViewModels;
 
 namespace QuickRentProject.Controllers
 {

@@ -7,7 +7,7 @@ public partial class Cezalar
 {
     public int Id { get; set; }
 
-    public int KiralamaFkId { get; set; }
+    public int? KiralamaFkId { get; set; }
 
     public bool? HasarMevcut { get; set; }
 

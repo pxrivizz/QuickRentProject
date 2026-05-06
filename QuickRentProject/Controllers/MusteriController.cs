@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using QuickRentProject.Data;
+using QuickRentProject.Models;
 using QuickRentProject.Models.ViewModels;
 
 namespace QuickRentProject.Controllers
@@ -33,6 +34,17 @@ namespace QuickRentProject.Controllers
 
 
             return View(gidecekVeri);
+        }
+        [HttpGet]
+        public IActionResult Listele()
+        {
+            var musteriListesi = context.Kullanicilars.ToList();
+            var gonderilcekListe = new MusteriViewModel
+            {
+                Musteriler = musteriListesi
+            };
+
+            return View(gonderilcekListe);
         }
     }
 }

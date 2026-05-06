@@ -1,8 +1,4 @@
-﻿/* ============================================================
-   customer.css — Kiralama Paneli (Müşteri)
-   Tasarım: Sidebar yok, üst navbar + filtre bar + araç kartları
-   ============================================================ */
-
+﻿
 :root {
     --bg: #0f1117;
     --navbar-bg: #141820;
@@ -95,6 +91,7 @@ body.customer-body {
     align-items: center;
     justify-content: center;
     transition: color 0.15s;
+    text-decoration : none;
 }
 
     .icon-btn:hover {
@@ -246,8 +243,8 @@ body.customer-body {
 
 /* ===== ANA İÇERİK ===== */
 .customer-content {
-    padding: 28px;
-    max-width: 1400px;
+    padding: 18px;
+    max-width: 1500px;
     margin: 0 auto;
 }
 

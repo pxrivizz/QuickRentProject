@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 using QuickRentProject.Models;
+using QuickRentProject.Models.Entities;
 
 namespace QuickRentProject.Data;
 

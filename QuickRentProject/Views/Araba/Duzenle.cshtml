@@ -4,13 +4,19 @@
     var editMi = Model.gelenAraba.Id > 0;
     string actionismi;
     Layout = "_CalisanLayout";
-    ViewData["Title"] = editMi ? "Araç Detaylarını Düzenle" : "Yeni Araç Ekle";
 
     if (editMi)
+    {
         actionismi = "Duzenle";
+        ViewData["Title"] = "Filo Durum Paneli";
+    }
     else
-        actionismi = "ArabaEkle";
-}
+    {
+       actionismi = "ArabaEkle"; 
+       ViewData["Title"] = "Yeni Araç Ekle";
+    }
+
+}       
 
 <form asp-action="@actionismi"
       asp-controller="Araba"

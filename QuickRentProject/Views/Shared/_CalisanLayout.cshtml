@@ -11,28 +11,23 @@
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="employee-body">
-
-    <!-- ===== SIDEBAR ===== -->
     <aside class="sidebar">
-
-        <!-- Kullanıcı profili (üstte avatar) -->
         <div class="sidebar-profile">
             <div class="sidebar-profile-avatar">
-                @*{
-                    var ad = Context.Session.GetString("UserAd") ?? "A";
-                    var soyad = Context.Session.GetString("UserSoyad") ?? "M";
+                @{
+                    var ad = Context.Session.GetString("KullaniciAd") ?? "A";
+                    var soyad = Context.Session.GetString("KullaniciSoyad") ?? "M";
                 }
-                @ad[0]@soyad[0]*@
+                @ad[0]@soyad[0]
             </div>
             <div class="sidebar-profile-info">
-              @*  <span class="sidebar-profile-name">@Context.Session.GetString("UserAd") @Context.Session.GetString("UserSoyad")</span>*@
+                <span class="sidebar-profile-name">@Context.Session.GetString("KullaniciAd") @Context.Session.GetString("KullaniciSoyad")</span>
                 <span class="sidebar-profile-role">Filo Çalışanı</span>
             </div>
         </div>
 
-        <!-- Navigation -->
         <nav class="sidebar-nav">
-            <a asp-controller="Employee" asp-action="Dashboard"
+            <a asp-controller="Calisan" asp-action="Anasayfa"
                class="nav-item @(ViewData["ActiveMenu"]?.ToString() == "panel" ? "active" : "")">
                 <i class="fa-solid fa-table-columns"></i>
                 <span>Panel</span>
@@ -44,7 +39,7 @@
                 <span>Rezervasyonlar</span>
             </a>
 
-            <a asp-controller="Customers" asp-action="Index"
+            <a asp-controller="Musteri" asp-action="Listele"
                class="nav-item @(ViewData["ActiveMenu"]?.ToString() == "musteriler" ? "active" : "")">
                 <i class="fa-solid fa-users"></i>
                 <span>Müşteriler</span>
@@ -65,7 +60,7 @@
 
         <!-- Çıkış (en altta) -->
         <div class="sidebar-bottom">
-            <a asp-controller="Account" asp-action="Logout" class="nav-item nav-logout">
+            <a asp-controller="Giris" asp-action="CikisYap" class="nav-item nav-logout">
                 <i class="fa-solid fa-right-from-bracket"></i>
                 <span>Çıkış Yap</span>
             </a>
