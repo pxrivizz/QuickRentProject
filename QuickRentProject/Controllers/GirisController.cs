@@ -9,7 +9,8 @@ namespace QuickRentProject.Controllers
     {
         // Database Bağlantısı Burda Yapıldı!!!!.
         private readonly QuickRentDbContext context;
-        public GirisController(QuickRentDbContext _context) {
+        public GirisController(QuickRentDbContext _context)
+        {
             context = _context;
         }
         [HttpGet]
@@ -57,32 +58,39 @@ namespace QuickRentProject.Controllers
         public IActionResult Login(LoginViewModel model)
         {
             var kullanici = context.Kullanicilars.FirstOrDefault(p => p.Eposta == model.eposta && p.Sifre == model.sifre);
-            
+
             if (kullanici != null)
             {
-                if(kullanici.Rol == "Admin")
+                HttpContext.Session.SetString("KullaniciId",kullanici.Id.ToString());
+                HttpContext.Session.SetString("KullaniciMail",kullanici.Eposta);
+                HttpContext.Session.SetString("KullaniciAd",kullanici.Ad);
+                HttpContext.Session.SetString("KullaniciSoyad",kullanici.Soyad);
+                HttpContext.Session.SetString("KullaniciRol",kullanici.Rol);
+
+                if (kullanici.Rol == "Admin")
                 {
-                    return RedirectToAction("Index", "Admin");
+                    return RedirectToAction("Anasayfa", "Admin");
                 }
-                else if(kullanici.Rol == "Musteri")
+                else if (kullanici.Rol == "Musteri")
                 {
-                    return RedirectToAction("Index", "Musteri");
+                    return RedirectToAction("Anasayfa", "Musteri");
                 }
                 else if (kullanici.Rol == "Calisan")
                 {
-                    return RedirectToAction("Anasayfa","Araba");
+                    return RedirectToAction("Anasayfa", "Araba");
+                }
+                else
+                {
+                    ModelState.AddModelError("", model.eposta + " Kullanıcı Bulunamadı");
+                    return View(model);
                 }
             }
-            else
-            {
-                ModelState.AddModelError("", model.eposta + " Kullanıcı Bulunamadı");
-                return View(model);
-            }
-                return View(model);
-        }
-      
 
-       
+            return View(model);
+        }
+
+
+
 
     }
 }

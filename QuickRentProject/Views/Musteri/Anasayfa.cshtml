@@ -1,0 +1,159 @@
+﻿@model QuickRentProject.Models.ViewModels.MusteriViewModel
+
+@{
+    Layout = "_MusteriLayout";
+    ViewData["Title"] = "Kiralama Paneli";
+}
+
+@section Filters {
+    <form method="get" asp-action="Anasayfa" asp-controller="Musteri"
+          style="display:flex;align-items:center;gap:10px;flex:1">
+
+        <!-- Araç Tipi -->
+        <select name="tip" class="filter-select" onchange="this.form.submit()">
+            <option value="">Tüm Araç Tipleri</option>
+            <option value="Sedan"    selected="@(Model.ArabaTur == "Sedan")">Sedan</option>
+            <option value="SUV"      selected="@(Model.ArabaTur == "SUV")">SUV</option>
+            <option value="Lüks"     selected="@(Model.ArabaTur == "Lüks")">Lüks</option>
+            <option value="Spor"     selected="@(Model.ArabaTur == "Spor")">Spor</option>
+            <option value="Hibrit"   selected="@(Model.ArabaTur == "Hibrit")">Hibrit</option>
+            <option value="Elektrik" selected="@(Model.ArabaTur == "Elektrik")">Elektrik</option>
+        </select>
+
+        <!-- Durum -->
+        <select name="durum" class="filter-select" onchange="this.form.submit()">
+            <option value="">Tüm Araçlar</option>
+            <option value="Müsait"  selected="@(Model.ArabaDurum == "Müsait")">Müsait</option>
+            <option value="Kirada"  selected="@(Model.ArabaDurum == "Kirada")">Kirada</option>
+            <option value="Bakımda" selected="@(Model.ArabaDurum == "Bakımda")">Bakımda</option>
+        </select>
+
+        <!-- Arama -->
+        <div class="filter-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" name="arama" value="@Model.Arama"
+                   placeholder="Model veya ID ile ara..." />
+        </div>
+
+        <!-- Filtrele butonu -->
+        <button type="submit" style="display:none"></button>
+
+        <!-- Filtreleri temizle -->
+        @if (!string.IsNullOrEmpty(Model.ArabaTur) || !string.IsNullOrEmpty(Model.ArabaDurum) || !string.IsNullOrEmpty(Model.Arama))
+        {
+            <a asp-action="Anasayfa" asp-controller="Musteri"
+               style="font-size:12px;color:var(--text-secondary);text-decoration:none;white-space:nowrap">
+                <i class="fa-solid fa-xmark"></i> Temizle
+            </a>
+        }
+
+    </form>
+}
+
+<!-- ── Araç Kartları ─────────────────────────────────────── -->
+<div class="vehicle-grid">
+    @foreach (var arac in Model.Arabalar)
+    {
+        // RZ1010 Fix: @{ } bloğunu kaldırdık, değişkeni doğrudan tanımlıyoruz.
+        var statusClass = arac.Durum switch
+        {
+            "Müsait"  => "status-available-card",
+            "Kirada"  => "status-rented-card",
+            "Bakımda" => "status-maintenance-card",
+            _         => ""
+        };
+
+        <div class="vehicle-card">
+
+            <!-- Fotoğraf -->
+            <div class="vehicle-card-image">
+                @if (!string.IsNullOrEmpty(arac.FotografUrl))
+                {
+                    <img src="@arac.FotografUrl" alt="@arac.Marka @arac.Model" />
+                }
+                else
+                {
+                    <div style="display:flex;flex-direction:column;align-items:center;
+                                justify-content:center;height:100%;color:#4a5568">
+                        <i class="fa-solid fa-car" style="font-size:40px;opacity:.3"></i>
+                    </div>
+                }
+                <span class="vehicle-card-status @statusClass">@arac.Durum</span>
+            </div>
+
+            <!-- Bilgiler -->
+            <div class="vehicle-card-body">
+                <div class="vehicle-card-header">
+                    <div>
+                        <div class="vehicle-card-name">@arac.Marka @arac.Model</div>
+                        <div class="vehicle-card-year">
+                            @* Not: Eğer Yil int ise .Year'ı silebilirsin *@
+                            @arac.Yil • @arac.Tip
+                        </div>
+                    </div>
+                    <div>
+                        <div class="vehicle-card-price">
+                            ₺@arac.GunlukFiyat.ToString("N0")
+                            <span>/ gün</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Özellikler -->
+                <div class="vehicle-card-specs">
+                    <div class="spec-item">
+                        <i class="fa-solid fa-gauge"></i>
+                        @arac.Kilometre.ToString("N0") km
+                    </div>
+                </div>
+
+                <!-- Kiralama butonu -->
+                @if (arac.Durum == "Müsait")
+                {
+                    <a asp-controller="Kiralama" asp-action="Create"
+                       asp-route-arabaId="@arac.Id"
+                       class="btn-kirala">
+                        <i class="fa-solid fa-key"></i> Kirala
+                    </a>
+                }
+                else
+                {
+                    <button class="btn-kirala btn-kirala-disabled" disabled>
+                        @arac.Durum
+                    </button>
+                }
+
+            </div>
+        </div>
+    }
+
+    @if (!Model.Arabalar.Any())
+    {
+        <div style="grid-column:1/-1;text-align:center;padding:60px 0;color:var(--text-secondary)">
+            <i class="fa-solid fa-car" style="font-size:40px;margin-bottom:12px;display:block;opacity:.3"></i>
+            <p>Araç bulunamadı.</p>
+        </div>
+    }
+</div>
+
+@section Styles {
+<style>
+.btn-kirala {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    width: 100%; margin-top: 12px; padding: 9px;
+    background: var(--accent-blue); color: #fff;
+    border: none; border-radius: 8px;
+    font-size: 13px; font-weight: 500;
+    text-decoration: none; cursor: pointer;
+    transition: opacity .15s;
+}
+.btn-kirala:hover { opacity: .85; }
+.btn-kirala-disabled {
+    background: var(--nav-hover-bg);
+    color: var(--text-secondary);
+    border: 1px solid var(--card-border);
+    cursor: not-allowed;
+    opacity: .6;
+}
+</style>
+}

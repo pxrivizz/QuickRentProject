@@ -2,10 +2,10 @@
 
 @{
     Layout = "_CalisanLayout";
-    ViewData["Title"]= "Filo Durum Paneli";
+    ViewData["Title"]   = "Filo Durum Paneli";
+
 }
 
-<!-- ── Stat Kartları ─────────────────────────────────────── -->
 <div class="stat-grid">
     <div class="stat-card">
         <div>
@@ -51,7 +51,6 @@
     <!-- Sol: Araç Tablosu -->
     <div class="card">
 
-        <!-- Kart Başlık -->
         <div class="card-header">
             <div class="card-title">
                 <i class="fa-solid fa-table-list"></i>
@@ -60,33 +59,29 @@
             <div style="display:flex;gap:10px;align-items:center">
 
                 <!-- Durum filtresi -->
-                <form method="get" asp-action="Anasayfa" style="display:flex;gap:8px">
+                <form method="get" asp-action="Anasayfa" asp-controller="Araba" style="display:flex;gap:8px">
                     <select name="durum" class="filter-select-sm" onchange="this.form.submit()">
                         <option value="">Tüm Durumlar</option>
-                        <option value="Müsait" selected="@(ViewBag.Durum == "Müsait")">Müsait</option>
-                        <option value="Kirada" selected="@(ViewBag.Durum == "Kirada")">Kirada</option>
-                        <option value="Bakımda" selected="@(ViewBag.Durum == "Bakımda")">Bakımda</option>
+                        @*
+                        <option value="Müsait"  @(ViewBag.Durum == "Müsait"  ? "selected" : "")>Müsait</option>
+                        <option value="Kirada"  @(ViewBag.Durum == "Kirada"  ? "selected" : "")>Kirada</option>
+                        <option value="Bakımda" @(ViewBag.Durum == "Bakımda" ? "selected" : "")>Bakımda</option>
+                        *@
                     </select>
                     <input name="arama" value="@ViewBag.Arama"
-                           placeholder="Plaka veya marka ara..." 
+                           placeholder="Plaka veya marka ara..."
                            class="search-input-sm" />
                     <button type="submit" class="btn-sm-icon">
                         <i class="fa-solid fa-magnifying-glass"></i>
                     </button>
                 </form>
 
-                
-                    @if (Model.KullaniciRolu == "Admin" || Model.KullaniciRolu == "Calisan")
+                @if (Model.KullaniciRolu == "Admin" || Model.KullaniciRolu == "Calisan")
                 {
-                    <a asp-action="Create" class="btn-sm-primary">
+                    <a asp-action="Duzenle" asp-controller="Araba" class="btn-sm-primary">
                         <i class="fa-solid fa-plus"></i> Yeni Araç
                     </a>
                 }
-
-                @*
-                *@
-
-                
 
             </div>
         </div>
@@ -132,14 +127,18 @@
                                 <span class="status-badge @durumClass">@arac.Durum</span>
                             </td>
                             <td>@arac.Kilometre.ToString("N0") km</td>
-                            <td>$@arac.GunlukFiyat.ToString("N2")</td>
+                            <td>₺@arac.GunlukFiyat.ToString("N2")</td>
                             <td>
                                 <div style="display:flex;gap:6px">
-                                    <a asp-action="Edit" asp-route-id="@arac.Id"
+                                    <a asp-action="Duzenle"
+                                       asp-controller="Araba"
+                                       asp-route-id="@arac.Id"
                                        class="btn-row-icon" title="Düzenle">
                                         <i class="fa-solid fa-pen-to-square"></i>
                                     </a>
-                                    <form asp-action="Delete" asp-route-id="@arac.Id"
+                                    <form asp-action="AraciSil"
+                                          asp-controller="Araba"
+                                          asp-route-id="@arac.Id"
                                           method="post" style="display:inline"
                                           onsubmit="return confirm('@arac.Marka @arac.Model silinecek. Emin misiniz?')">
                                         @Html.AntiForgeryToken()
@@ -164,7 +163,6 @@
             </table>
         </div>
 
-        <!-- Alt bilgi -->
         <div style="padding:12px 0 0;font-size:12px;color:var(--text-secondary)">
             @Model.arabalars.Count() araç gösteriliyor
         </div>
@@ -181,12 +179,12 @@
                 Seçili aracı yönetin veya yeni bir görev başlatın.
             </p>
 
-            <a asp-controller="Reservations" asp-action="Create" class="quick-action-btn quick-action-primary">
+            <a asp-controller="Kiralama" asp-action="Create" class="quick-action-btn quick-action-primary">
                 <i class="fa-solid fa-plus"></i> Kiralama Oluştur
             </a>
 
             <div class="quick-section-label">MAINTENANCE</div>
-            <a asp-controller="Vehicles" asp-action="Index" asp-route-durum="Bakımda"
+            <a asp-controller="Araba" asp-action="Anasayfa" asp-route-durum="Bakımda"
                class="quick-action-btn quick-action-danger">
                 <i class="fa-solid fa-wrench"></i> Bakımı Başlat
             </a>
@@ -195,7 +193,7 @@
             </button>
 
             <div class="quick-section-label">RETURNS</div>
-            <a asp-controller="Reservations" asp-action="Index"
+            <a asp-controller="Kiralama" asp-action="Index"
                class="quick-action-btn quick-action-default">
                 <i class="fa-solid fa-arrow-left"></i> İade Kaydı
             </a>

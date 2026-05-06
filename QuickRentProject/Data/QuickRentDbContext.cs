@@ -1,12 +1,15 @@
 ﻿using System;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
-using QuickRentProject.Models.Entities;
+using QuickRentProject.Models;
 
 namespace QuickRentProject.Data;
 
 public partial class QuickRentDbContext : DbContext
 {
+    public QuickRentDbContext()
+    {
+    }
 
     public QuickRentDbContext(DbContextOptions<QuickRentDbContext> options)
         : base(options)
@@ -56,6 +59,10 @@ public partial class QuickRentDbContext : DbContext
             entity.Property(e => e.Tip)
                 .HasMaxLength(50)
                 .IsUnicode(false);
+            entity.Property(e => e.Vin)
+                .HasMaxLength(50)
+                .IsUnicode(false)
+                .HasColumnName("VIN");
             entity.Property(e => e.Yil).HasColumnType("datetime");
         });
 
