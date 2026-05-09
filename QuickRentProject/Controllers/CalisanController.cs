@@ -24,6 +24,8 @@ namespace QuickRentProject.Controllers
             return View(gidenVeri);
         }
 
+       
+
         [HttpGet]
         public IActionResult Duzenle(int? id)
         {

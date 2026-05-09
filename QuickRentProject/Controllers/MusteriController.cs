@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using AspNetCoreGeneratedDocument;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using QuickRentProject.Data;
 using QuickRentProject.Models;
 using QuickRentProject.Models.ViewModels;
@@ -46,5 +48,7 @@ namespace QuickRentProject.Controllers
 
             return View(gonderilcekListe);
         }
+
+        
     }
 }

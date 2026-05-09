@@ -1,8 +1,7 @@
-﻿using QuickRentProject.Models.Entities;
-using System;
+﻿using System;
 using System.Collections.Generic;
 
-namespace QuickRentProject.Models;
+namespace QuickRentProject.Models.Entities;
 
 public partial class Kullanicilar
 {

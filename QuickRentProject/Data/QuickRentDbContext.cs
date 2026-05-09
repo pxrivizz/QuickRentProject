@@ -1,36 +1,23 @@
-﻿using System;
-using System.Collections.Generic;
-using Microsoft.EntityFrameworkCore;
-using QuickRentProject.Models;
+﻿using Microsoft.EntityFrameworkCore;
 using QuickRentProject.Models.Entities;
 
 namespace QuickRentProject.Data;
 
 public partial class QuickRentDbContext : DbContext
 {
-    public QuickRentDbContext()
-    {
-    }
-
     public QuickRentDbContext(DbContextOptions<QuickRentDbContext> options)
         : base(options)
     {
     }
 
     public virtual DbSet<Arabalar> Arabalars { get; set; }
-
     public virtual DbSet<Cezalar> Cezalars { get; set; }
-
     public virtual DbSet<Islemler> Islemlers { get; set; }
-
     public virtual DbSet<Kiralamalar> Kiralamalars { get; set; }
-
     public virtual DbSet<Kullanicilar> Kullanicilars { get; set; }
-
     public virtual DbSet<Loglar> Loglars { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
         => optionsBuilder.UseSqlServer("Server=(localdb)\\MSSQLLocalDB;Database=QuickRentDB;Trusted_Connection=True;TrustServerCertificate=True;");
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -71,7 +58,6 @@ public partial class QuickRentDbContext : DbContext
         {
             entity.ToTable("Cezalar");
 
-            entity.Property(e => e.Id).ValueGeneratedNever();
             entity.Property(e => e.CezaTutari).HasColumnType("decimal(18, 0)");
             entity.Property(e => e.HasarAciklama)
                 .HasMaxLength(150)
@@ -82,17 +68,12 @@ public partial class QuickRentDbContext : DbContext
                 .HasForeignKey<Cezalar>(d => d.Id)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Cezalar_Kullanicilar");
-
-            entity.HasOne(d => d.KiralamaFk).WithMany(p => p.Cezalars)
-                .HasForeignKey(d => d.KiralamaFkId)
-                .HasConstraintName("FK_Cezalar_Kiralamalar");
         });
 
         modelBuilder.Entity<Islemler>(entity =>
         {
             entity.ToTable("Islemler");
 
-            entity.Property(e => e.Id).ValueGeneratedNever();
             entity.Property(e => e.Durum)
                 .HasMaxLength(20)
                 .IsUnicode(false);
@@ -101,18 +82,16 @@ public partial class QuickRentDbContext : DbContext
                 .IsUnicode(false);
             entity.Property(e => e.IslemTarihi).HasColumnType("datetime");
             entity.Property(e => e.Tutar).HasColumnType("decimal(18, 0)");
-
-            entity.HasOne(d => d.KiralamaFk).WithMany(p => p.Islemlers)
-                .HasForeignKey(d => d.KiralamaFkId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Islemler_Kiralamalar");
         });
 
         modelBuilder.Entity<Kiralamalar>(entity =>
         {
             entity.ToTable("Kiralamalar");
 
-            entity.Property(e => e.Id).ValueGeneratedNever();
+            entity.HasOne(d => d.MusteriFk).WithMany()
+            .HasForeignKey(d => d.MusteriFkId)
+            .HasConstraintName("FK_Kiralamalar_Musteriler");
+          
             entity.Property(e => e.Durum)
                 .HasMaxLength(50)
                 .IsUnicode(false);

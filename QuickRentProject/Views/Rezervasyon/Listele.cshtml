@@ -1,0 +1,238 @@
+﻿@model QuickRentProject.Models.ViewModels.KiralamaListeleViewModel
+
+@{
+    Layout = "_CalisanLayout";
+    ViewData["Title"] = "Rezervasyon Listesi";
+    ViewData["ActiveMenu"] = "rezervasyonlar";
+}
+
+<!-- Stat Kartları -->
+<div class="stat-grid" style="margin-bottom:20px">
+    <div class="stat-card">
+        <div>
+            <div class="stat-card-label">Toplam</div>
+            <div class="stat-card-value">@Model.Kiralamalars.Count</div>
+        </div>
+        <div class="stat-card-icon icon-blue">
+            <i class="fa-solid fa-calendar-days"></i>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div>
+            <div class="stat-card-label">Aktif</div>
+            <div class="stat-card-value" style="color:#10b981">
+                @Model.Kiralamalars.Count(k => k.Durum == "Aktif")
+            </div>
+        </div>
+        <div class="stat-card-icon icon-green">
+            <i class="fa-solid fa-key"></i>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div>
+            <div class="stat-card-label">Onay Bekliyor</div>
+            <div class="stat-card-value" style="color:#f59e0b">
+                @Model.Kiralamalars.Count(k => k.Durum == "Onay Bekliyor")
+            </div>
+        </div>
+        <div class="stat-card-icon icon-amber">
+            <i class="fa-solid fa-clock"></i>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div>
+            <div class="stat-card-label">Tamamlanan</div>
+            <div class="stat-card-value" style="color:#8892a4">
+                @Model.Kiralamalars.Count(k => k.Durum == "Tamamlandi")
+            </div>
+        </div>
+        <div class="stat-card-icon icon-red">
+            <i class="fa-solid fa-circle-check"></i>
+        </div>
+    </div>
+    <div class="stat-card">
+    <div>
+        <div class="stat-card-label">İptal Edilen</div>
+        <div class="stat-card-value" style="color:#ef4444">
+            @Model.Kiralamalars.Count(k => k.Durum == "Iptal Edildi")
+        </div>
+    </div>
+    <div class="stat-card-icon icon-red">
+        <i class="fa-solid fa-ban"></i>
+    </div>
+</div>
+</div>
+
+<!-- Tablo -->
+<div class="card">
+    <div class="card-header">
+        <div class="card-title">
+            <i class="fa-solid fa-table-list"></i>
+            Rezervasyonlar
+        </div>
+    </div>
+
+    @if (TempData["Basari"] != null)
+    {
+        <div class="alert-success">
+            <i class="fa-solid fa-circle-check"></i>
+            @TempData["Basari"]
+        </div>
+    }
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>MÜŞTERİ</th>
+                    <th>ARAÇ</th>
+                    <th>KİRALAMA TARİHİ</th>
+                    <th>TESLİM TARİHİ</th>
+                    <th>TOPLAM TUTAR</th>
+                    <th>DURUM</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Kiralamalars)
+                {
+                    <tr>
+                        <td style="color:var(--text-secondary)">#@item.Id</td>
+
+                        <!-- Müşteri -->
+                        <td>
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-full bg-blue-500/20 border border-blue-500/30
+                                            flex items-center justify-center
+                                            text-blue-400 text-xs font-bold shrink-0">
+                                    @item.MusteriFk.Ad[0]@item.MusteriFk.Soyad[0]
+                                </div>
+                                <span class="text-white text-sm">
+                                    @item.MusteriFk?.Ad @item.MusteriFk.Soyad
+                                </span>
+                            </div>
+                        </td>
+
+                        <!-- Araç -->
+                        <td>@item.ArabaFk?.Marka @item.ArabaFk?.Model</td>
+
+                        <!-- Tarihler -->
+                        <td>@item.KiralamaTarihi?.ToString("dd.MM.yyyy")</td>
+                        <td>@item.TeslimTarihi?.ToString("dd.MM.yyyy")</td>
+
+                        <!-- Tutar -->
+                        <td>₺@item.ToplamTutar.ToString("N0")</td>
+
+                        <!-- Durum -->
+                        <td>
+                            @{
+                                var durumClass = item.Durum switch
+                                {
+                                    "Aktif"         => "status-active",
+                                    "Onay Bekliyor" => "status-pending",
+                                    "Tamamlandi"    => "status-completed",
+                                    "İptal"         => "status-cancelled",
+                                    _               => ""
+                                };
+                            }
+                            <span class="status-badge @durumClass">@item.Durum</span>
+                        </td>
+
+                        <!-- İşlemler -->
+                        <td>
+                            <div style="display:flex;gap:6px">
+                                <!-- Onayla -->
+                                @if (item.Durum == "Onay Bekliyor")
+                                {
+                                    <form asp-action="Onayla" asp-controller="Rezervasyon"
+                                          asp-route-id="@item.Id" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn-row-icon btn-success" title="Onayla">
+                                            <i class="fa-solid fa-check"></i>
+                                        </button>
+                                    </form>
+                                }
+
+                                <!-- İptal -->
+                                @if (item.Durum != "İptal" && item.Durum != "Tamamlandi")
+                                {
+                                    <form asp-action="Iptal" asp-controller="Rezervasyon"
+                                          asp-route-id="@item.Id"
+                                          method="post"
+                                          onsubmit="return confirm('Rezervasyon iptal edilecek. Emin misiniz?')">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn-row-icon btn-danger" title="İptal">
+                                            <i class="fa-solid fa-xmark"></i>
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Kiralamalars.Any())
+                {
+                    <tr>
+                        <td colspan="8" style="text-align:center;color:var(--text-secondary);padding:40px">
+                            <i class="fa-solid fa-calendar-xmark" style="font-size:28px;margin-bottom:10px;display:block;opacity:.3"></i>
+                            Rezervasyon bulunamadı.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div style="padding:12px 0 0;font-size:12px;color:var(--text-secondary)">
+        @Model.Kiralamalars.Count rezervasyon gösteriliyor
+    </div>
+</div>
+
+@section Styles {
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary":        "#2b8cee",
+                        "surface":        "#111a22",
+                        "success":        "#0bda5b",
+                        "text-secondary": "#92adc9",
+                        "background":     "#101922",
+                        "text-primary":   "#ffffff",
+                        "border":         "#233648",
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+
+.btn-row-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px;
+    background: var(--nav-hover-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 6px; color: var(--text-secondary);
+    cursor: pointer;
+    transition: color .15s, background .15s;
+    font-size: 13px;
+}
+
+.stat-grid {
+    grid-template-columns: repeat(5, 1fr) !important;
+}
+.btn-row-icon.btn-success:hover { color: #10b981; background: rgba(16,185,129,0.1); }
+.btn-row-icon.btn-danger:hover  { color: #ef4444; background: rgba(239,68,68,0.1); }
+.alert-success {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 14px; margin-bottom: 16px;
+    background: rgba(16,185,129,0.1);
+    border: 1px solid rgba(16,185,129,0.25);
+    border-radius: 8px; color: #10b981; font-size: 13px;
+}
+</style>
+}

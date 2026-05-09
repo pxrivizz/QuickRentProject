@@ -2,7 +2,7 @@
 {
     public class MusteriViewModel
     {
-        public List<Kullanicilar> Musteriler { get; set; }
+        public List<Entities.Kullanicilar> Musteriler { get; set; }
         public List<Entities.Arabalar> Arabalar { get; set; }
         public string KullaniciAd { get; set; }
         public string KullaniciSoyad { get; set; }

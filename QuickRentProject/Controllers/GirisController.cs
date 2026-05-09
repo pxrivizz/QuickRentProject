@@ -24,6 +24,12 @@ namespace QuickRentProject.Controllers
         {
             return View();
         }
+        [HttpGet]
+        public IActionResult CikisYap()
+        {
+            HttpContext.Session.Clear();
+            return RedirectToAction("Login", "Giris");
+        }
 
         [HttpPost]
         public IActionResult KayitOl(RegisterViewModel model)
@@ -43,7 +49,7 @@ namespace QuickRentProject.Controllers
                     Eposta = model.eposta,
                     Sifre = model.sifre,
                     Telefon = model.telefon,
-                    Rol = "Musteri",
+                    Rol = "Müşteri",
                     OlusturmaTarihi = DateTime.Now
                 };
 
@@ -89,12 +95,7 @@ namespace QuickRentProject.Controllers
 
             return View(model);
         }
-        [HttpGet]
-        public IActionResult CikisYap()
-        {
-            HttpContext.Session.Clear();
-            return RedirectToAction("Login", "Giris");
-        }
+        
 
 
 

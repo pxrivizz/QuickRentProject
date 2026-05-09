@@ -54,14 +54,13 @@
 <div class="vehicle-grid">
     @foreach (var arac in Model.Arabalar)
     {
-        var statusClass = arac.Durum switch
+       var statusClass = arac.Durum switch
         {
-            "Müsait"  => "status-available-card",
-            "Kirada"  => "status-rented-card",
+            "Müsait" => "status-available-card",
+            "Kirada" => "status-rented-card",
             "Bakımda" => "status-maintenance-card",
-            _         => ""
+            _ => ""
         };
-
         <div class="vehicle-card">
 
             <!-- Fotoğraf -->
@@ -112,7 +111,7 @@
                 <!-- Kiralama butonu -->
                 @if (arac.Durum == "Müsait")
                 {
-                    <a asp-controller="Kiralama" asp-action="Create"
+                    <a asp-controller="Rezervasyon" asp-action="RezervasyonOlustur"
                        asp-route-arabaId="@arac.Id"
                        class="btn-kirala">
                         <i class="fa-solid fa-key"></i> Kirala

@@ -16,6 +16,4 @@ public partial class Islemler
     public string Durum { get; set; } = null!;
 
     public DateTime IslemTarihi { get; set; }
-
-    public virtual Kiralamalar KiralamaFk { get; set; } = null!;
 }
