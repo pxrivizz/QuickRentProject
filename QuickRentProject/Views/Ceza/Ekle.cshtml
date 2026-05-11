@@ -1,5 +1,343 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model QuickRentProject.Models.Entities.Cezalar
+
 @{
+    Layout = "_CalisanLayout";
+    ViewData["Title"] = "Ceza Girişi";
+    ViewData["ActiveMenu"] = "rezervasyonlar";
+}
+
+<div class="ceza-wrapper">
+
+    <!-- Kırmızı uyarı banner -->
+    <div class="ceza-banner">
+        <div class="ceza-banner-icerik">
+            <i class="fa-solid fa-triangle-exclamation ceza-banner-icon"></i>
+            <div>
+                <div class="ceza-banner-baslik">Ceza Girişi</div>
+                <div class="ceza-banner-aciklama">
+                    İade edilen araç için hasar veya ceza kaydı oluşturun.
+                    Bu işlem müşterinin faturasına ek ücret yansıtır.
+                </div>
+            </div>
+        </div>
+        <i class="fa-solid fa-triangle-exclamation ceza-banner-bg-icon"></i>
+    </div>
+
+    <!-- Rezervasyon & Araç Bilgisi -->
+    <div class="ceza-ref-grid">
+        <div class="ceza-ref-kart">
+            <div class="ceza-ref-label">REZERVASYON REFERANSI</div>
+            <div class="ceza-ref-deger">#@Model.KiralamaFk.Id</div>
+        </div>
+        <div class="ceza-ref-kart">
+            <div class="ceza-ref-label">ARAÇ</div>
+            <div class="ceza-ref-deger">
+                @Model.KiralamaFk?.ArabaFk?.Marka @Model.KiralamaFk?.ArabaFk?.Model
+                <span class="ceza-ref-plaka">(@Model.KiralamaFk.ArabaFk.Plaka)</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <form asp-action="Ekle" asp-controller="Ceza" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="KiralamaFkId" />
+
+        <div class="ceza-form-kart">
+
+            <!-- Hasar Toggle -->
+            <div class="ceza-toggle-row">
+                <div class="ceza-toggle-sol">
+                    <div class="ceza-toggle-icon">
+                        <i class="fa-solid fa-car-burst"></i>
+                    </div>
+                    <div>
+                        <div class="ceza-toggle-baslik">Hasar / Ceza Mevcut</div>
+                        <div class="ceza-toggle-aciklama">
+                            Ceza girişi alanlarını etkinleştirmek için bunu açın
+                        </div>
+                    </div>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" asp-for="HasarMevcut" id="hasarToggle"
+                           onchange="toggleAlanlar(this)" />
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <!-- Ceza Alanları -->
+            <div id="cezaAlanlar" style="display:none;margin-top:24px">
+
+                <!-- Hata -->
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="ceza-hata">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                        {
+                            <span>@error.ErrorMessage</span>
+                        }
+                    </div>
+                }
+
+                <!-- Ceza Tutarı -->
+                <div class="ceza-form-group">
+                    <label asp-for="CezaTutari">Ceza Tutarı</label>
+                    <div class="ceza-input-wrap">
+                        <span class="ceza-input-prefix">₺</span>
+                        <input asp-for="CezaTutari" type="number" step="0.01"
+                               class="ceza-input" placeholder="0.00" />
+                        <span class="ceza-input-suffix">TL</span>
+                    </div>
+                    <span asp-validation-for="CezaTutari" class="field-error"></span>
+                </div>
+
+                <!-- Hasar Açıklaması -->
+                <div class="ceza-form-group">
+                    <label asp-for="HasarAciklama">Hasar Açıklaması / Neden</label>
+                    <textarea asp-for="HasarAciklama" class="ceza-textarea" rows="5"
+                              placeholder="Lütfen hasar veya ceza nedeni hakkında detayları girin..."></textarea>
+                    <span asp-validation-for="HasarAciklama" class="field-error"></span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Butonlar -->
+        <div class="ceza-actions">
+            <a asp-controller="Rezervasyon" asp-action="Listele" class="ceza-iptal-btn">
+                İptal
+            </a>
+            <button type="submit" class="ceza-onayla-btn">
+                <i class="fa-solid fa-circle-check"></i>
+                Cezayı Onayla
+            </button>
+        </div>
+
+    </form>
+
+    <!-- Alt bilgi kartları -->
+    <div class="ceza-bilgi-grid">
+        <div class="ceza-bilgi-kart ceza-bilgi-mavi">
+            <div class="ceza-bilgi-header">
+                <i class="fa-solid fa-circle-info"></i>
+                Politika Hatırlatıcısı
+            </div>
+            <p>500₺ altındaki hasarlar genellikle premium üyeler için muaf tutulur.
+               Müşteri kademesini kontrol edin.</p>
+        </div>
+        <div class="ceza-bilgi-kart ceza-bilgi-sari">
+            <div class="ceza-bilgi-header">
+                <i class="fa-solid fa-camera"></i>
+                Kanıt Gerekli
+            </div>
+            <p>Lütfen onaylamadan önce fotoğrafların filo yönetim sekmesine
+               yüklendiğinden emin olun.</p>
+        </div>
+    </div>
+
+</div>
+
+@section Styles {
+<style>
+.ceza-wrapper { max-width: 760px; margin: 0 auto; }
+
+/* Banner */
+.ceza-banner {
+    background: linear-gradient(135deg, #7f1d1d, #991b1b);
+    border: 1px solid #b91c1c;
+    border-radius: 12px; padding: 24px 28px;
+    margin-bottom: 20px; position: relative;
+    overflow: hidden;
+}
+.ceza-banner-icerik {
+    display: flex; align-items: flex-start; gap: 16px;
+    position: relative; z-index: 1;
+}
+.ceza-banner-icon {
+    font-size: 24px; color: #fca5a5; flex-shrink: 0; margin-top: 2px;
+}
+.ceza-banner-baslik {
+    font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 6px;
+}
+.ceza-banner-aciklama { font-size: 13px; color: #fca5a5; line-height: 1.5; }
+.ceza-banner-bg-icon {
+    position: absolute; right: 20px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 80px; color: rgba(255,255,255,0.08);
+}
+
+/* Ref grid */
+.ceza-ref-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
+    background: #1e2d45;
+    border: 1px solid #1e2d45; border-radius: 10px;
+    overflow: hidden; margin-bottom: 20px;
+}
+.ceza-ref-kart {
+    background: #161d2e; padding: 16px 20px;
+}
+.ceza-ref-label {
+    font-size: 11px; font-weight: 600;
+    letter-spacing: .06em; color: #8892a4; margin-bottom: 6px;
+}
+.ceza-ref-deger {
+    font-size: 17px; font-weight: 700; color: #e8eaf0;
+}
+.ceza-ref-plaka {
+    font-size: 13px; font-weight: 400; color: #8892a4;
+}
+
+/* Form kartı */
+.ceza-form-kart {
+    background: #161d2e;
+    border: 1px solid #1e2d45;
+    border-radius: 12px; padding: 24px;
+    margin-bottom: 16px;
+}
+
+/* Toggle */
+.ceza-toggle-row {
+    display: flex; align-items: center;
+    justify-content: space-between; gap: 16px;
+    background: rgba(239,68,68,0.08);
+    border: 1px solid rgba(239,68,68,0.2);
+    border-radius: 10px; padding: 16px;
+}
+.ceza-toggle-sol { display: flex; align-items: center; gap: 12px; }
+.ceza-toggle-icon {
+    width: 40px; height: 40px;
+    background: rgba(239,68,68,0.15);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    color: #ef4444; font-size: 18px; flex-shrink: 0;
+}
+.ceza-toggle-baslik {
+    font-size: 14px; font-weight: 600; color: #e8eaf0;
+}
+.ceza-toggle-aciklama { font-size: 12px; color: #8892a4; margin-top: 2px; }
+
+/* Toggle switch */
+.toggle-switch { position: relative; display: inline-block; width: 48px; height: 26px; flex-shrink: 0; }
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+    position: absolute; cursor: pointer;
+    inset: 0; background: #2a3550;
+    border-radius: 26px; transition: .3s;
+}
+.toggle-slider:before {
+    content: ''; position: absolute;
+    width: 20px; height: 20px;
+    left: 3px; bottom: 3px;
+    background: #fff; border-radius: 50%;
+    transition: .3s;
+}
+input:checked + .toggle-slider { background: #3b82f6; }
+input:checked + .toggle-slider:before { transform: translateX(22px); }
+
+/* Form alanları */
+.ceza-hata {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 14px; margin-bottom: 16px;
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.25);
+    border-radius: 8px; color: #f87171; font-size: 13px;
+}
+.ceza-form-group { margin-bottom: 18px; }
+.ceza-form-group label {
+    display: block; font-size: 13px;
+    color: #8892a4; margin-bottom: 8px;
+}
+.ceza-input-wrap {
+    display: flex; align-items: center;
+    background: #1e2535;
+    border: 1px solid #1e2d45; border-radius: 8px;
+    transition: border-color .2s;
+}
+.ceza-input-wrap:focus-within { border-color: #3b82f6; }
+.ceza-input-prefix, .ceza-input-suffix {
+    padding: 0 12px; color: #8892a4; font-size: 13px; flex-shrink: 0;
+}
+.ceza-input {
+    flex: 1; background: none; border: none; outline: none;
+    color: #e8eaf0; font-size: 14px; padding: 11px 0;
+    font-family: inherit;
+}
+.ceza-input::placeholder { color: #4a5568; }
+.ceza-textarea {
+    width: 100%; background: #1e2535;
+    border: 1px solid #1e2d45; border-radius: 8px;
+    color: #e8eaf0; font-size: 13px; padding: 12px 14px;
+    outline: none; resize: vertical; min-height: 120px;
+    font-family: inherit; transition: border-color .2s;
+}
+.ceza-textarea:focus { border-color: #3b82f6; }
+.ceza-textarea::placeholder { color: #4a5568; }
+.field-error { display: block; font-size: 11px; color: #f87171; margin-top: 4px; }
+
+/* Butonlar */
+.ceza-actions {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+.ceza-iptal-btn {
+    font-size: 14px; color: #8892a4;
+    text-decoration: none; transition: color .15s;
+}
+.ceza-iptal-btn:hover { color: #e8eaf0; }
+.ceza-onayla-btn {
+    display: flex; align-items: center; gap: 8px;
+    padding: 11px 28px;
+    background: #b91c1c; color: #fff;
+    border: none; border-radius: 10px;
+    font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: opacity .15s;
+}
+.ceza-onayla-btn:hover { opacity: .88; }
+
+/* Bilgi kartları */
+.ceza-bilgi-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+}
+.ceza-bilgi-kart {
+    border-radius: 10px; padding: 16px;
+    font-size: 12px; line-height: 1.5;
+}
+.ceza-bilgi-mavi {
+    background: rgba(59,130,246,0.08);
+    border: 1px solid rgba(59,130,246,0.2);
+    color: #93c5fd;
+}
+.ceza-bilgi-sari {
+    background: rgba(245,158,11,0.08);
+    border: 1px solid rgba(245,158,11,0.2);
+    color: #fcd34d;
+}
+.ceza-bilgi-header {
+    display: flex; align-items: center; gap: 7px;
+    font-weight: 600; font-size: 13px; margin-bottom: 8px;
+}
+
+@@media (max-width: 600px) {
+    .ceza-ref-grid   { grid-template-columns: 1fr; }
+    .ceza-bilgi-grid { grid-template-columns: 1fr; }
+}
+</style>
+}
+
+@section Scripts {
+<script>
+    // Sayfa açılınca toggle durumuna göre alanları göster
+    window.onload = function() {
+        const toggle = document.getElementById('hasarToggle');
+        toggleAlanlar(toggle);
+    };
+
+    function toggleAlanlar(checkbox) {
+        const alanlar = document.getElementById('cezaAlanlar');
+        alanlar.style.display = checkbox.checked ? 'block' : 'none';
+    }
+</script>
 }

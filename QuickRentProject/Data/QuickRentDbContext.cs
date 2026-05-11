@@ -64,7 +64,7 @@ public partial class QuickRentDbContext : DbContext
                 .IsUnicode(false);
             entity.Property(e => e.OlusturmaTarihi).HasColumnType("datetime");
 
-            entity.HasOne(d => d.IdNavigation).WithOne(p => p.Cezalar)
+            entity.HasOne(d => d.Kullanici).WithOne(p => p.Cezalar)
                 .HasForeignKey<Cezalar>(d => d.Id)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Cezalar_Kullanicilar");
@@ -88,7 +88,7 @@ public partial class QuickRentDbContext : DbContext
         {
             entity.ToTable("Kiralamalar");
 
-            entity.HasOne(d => d.MusteriFk).WithMany()
+            entity.HasOne(d => d.MusteriFk).WithMany(p => p.KiralamalarMusteris)
             .HasForeignKey(d => d.MusteriFkId)
             .HasConstraintName("FK_Kiralamalar_Musteriler");
           
@@ -104,7 +104,7 @@ public partial class QuickRentDbContext : DbContext
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Kiralamalar_Arabalar");
 
-            entity.HasOne(d => d.OnaylayanCalisanFk).WithMany(p => p.Kiralamalars)
+            entity.HasOne(d => d.OnaylayanCalisanFk).WithMany(p => p.KiralamalarCalisans)
                 .HasForeignKey(d => d.OnaylayanCalisanFkId)
                 .HasConstraintName("FK_Kiralamalar_Kullanicilar");
         });
@@ -137,9 +137,8 @@ public partial class QuickRentDbContext : DbContext
 
         modelBuilder.Entity<Loglar>(entity =>
         {
-            entity
-                .HasNoKey()
-                .ToTable("Loglar");
+            entity.ToTable("Loglar");
+            entity.HasKey(e => e.Id);
 
             entity.Property(e => e.Aciklama)
                 .HasMaxLength(120)
@@ -155,7 +154,7 @@ public partial class QuickRentDbContext : DbContext
                 .HasMaxLength(15)
                 .IsUnicode(false);
 
-            entity.HasOne(d => d.Olusturan).WithMany()
+            entity.HasOne(d => d.Olusturan).WithMany(p => p.Loglars)
                 .HasForeignKey(d => d.OlusturanId)
                 .HasConstraintName("FK_Loglar_Kullanicilar");
         });

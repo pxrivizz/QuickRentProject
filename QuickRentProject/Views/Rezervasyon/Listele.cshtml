@@ -154,6 +154,15 @@
                                     </form>
                                 }
 
+                                @if (item.Durum.Trim() == "Aktif" || item.Durum.Trim() == "Tamamlandi")
+                                {
+                                    <a asp-action="Ekle" 
+                                           asp-controller="Ceza"
+                                           asp-route-kiralamaId="@item.Id"
+                                           class="btn-row-icon btn-warning" title="Ceza Ekle">
+                                            <i class="fa-solid fa-triangle-exclamation"></i>
+                                        </a>
+                                }
                                 <!-- İptal -->
                                 @if (item.Durum != "İptal" && item.Durum != "Tamamlandi")
                                 {

@@ -19,5 +19,7 @@ public partial class Cezalar
 
     public DateTime? OlusturmaTarihi { get; set; }
 
-    public virtual Kullanicilar IdNavigation { get; set; } = null!;
+    public virtual Kiralamalar? KiralamaFk { get; set; }
+
+    public virtual Kullanicilar? Kullanici { get; set; }
 }

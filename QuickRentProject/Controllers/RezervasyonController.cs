@@ -29,6 +29,7 @@ namespace QuickRentProject.Controllers
 
             return View("Olustur", model);
         }
+        [HttpGet]
         public IActionResult Listele()
         {
             var gidenVeri = new KiralamaListeleViewModel
@@ -38,7 +39,7 @@ namespace QuickRentProject.Controllers
                     .Include(k => k.MusteriFk)
                     .ToList()
             };
-            return View(gidenVeri);
+            return View("Listele",gidenVeri);
         }
 
         [HttpPost]
@@ -78,8 +79,7 @@ namespace QuickRentProject.Controllers
             return RedirectToAction("Listele");
         }
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult Iptal(int Id) // arabaFkId parametresini sildik, ihtiyacımız yok.
+        public IActionResult Iptal(int Id) 
         {
             if (Id > 0)
             {
@@ -101,6 +101,21 @@ namespace QuickRentProject.Controllers
                 }
             }
             return RedirectToAction("Listele");
+        }
+        [HttpGet]
+        public IActionResult Ekle(int kiralamaId)
+        {
+            var kiralama = context.Kiralamalars
+                .Include(k => k.ArabaFk)
+                .FirstOrDefault(k => k.Id == kiralamaId);
+
+            var ceza = new Cezalar
+            {
+                KiralamaFkId = kiralamaId,
+                KiralamaFk = kiralama      
+            };
+
+            return View(ceza);
         }
     }
 }

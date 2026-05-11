@@ -27,5 +27,9 @@ public partial class Kullanicilar
 
     public virtual Cezalar? Cezalar { get; set; }
 
-    public virtual ICollection<Kiralamalar> Kiralamalars { get; set; } = new List<Kiralamalar>();
+    public virtual ICollection<Kiralamalar> KiralamalarMusteris { get; set; } = new List<Kiralamalar>();
+
+    public virtual ICollection<Kiralamalar> KiralamalarCalisans { get; set; } = new List<Kiralamalar>();
+
+    public virtual ICollection<Loglar> Loglars { get; set; } = new List<Loglar>();
 }
