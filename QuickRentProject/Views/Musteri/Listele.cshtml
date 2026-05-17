@@ -1,8 +1,11 @@
 ﻿@model QuickRentProject.Models.ViewModels.MusteriViewModel
 @{
-    Layout = "~/Views/Shared/_CalisanLayout.cshtml";
     ViewData["Title"] = "Müşteri Yönetimi";
-    ViewData["ActiveMenu"] = "musteriler";
+
+   if (Context.Session.GetString("KullaniciRol") == "Admin")
+        Layout = "_AdminLayout";
+    else
+        Layout = "_CalisanLayout";
 }
 
 @section Styles {
@@ -75,6 +78,8 @@
                 <tbody class="divide-y divide-[#233648]">
                     @foreach (var musteri in Model.Musteriler)
                     {
+                        @if(musteri.Rol.Trim() == "Musteri")
+                        {
                         <tr class="hover:bg-white/5 transition-colors group">
                             <td class="px-6 py-4 text-sm font-medium text-[#92adc9]">#@musteri.Id</td>
                             <td class="px-6 py-4">
@@ -109,7 +114,7 @@
                             </td>
                             <td class="px-6 py-4 text-right">
                                 <div class="flex items-center justify-end gap-2 transition-opacity">
-                                    <a asp-action="Edit" asp-route-id="@musteri.Id"
+                                    <a asp-action="Duzenle" asp-route-id="@musteri.Id"
                                        class="p-1.5 text-[#92adc9] hover:text-[#2b8cee] hover:bg-[#2b8cee]/10 rounded-lg transition-colors" title="Düzenle">
                                         <i class="fa-solid fa-pen-to-square"></i>
                                     </a>
@@ -120,6 +125,7 @@
                                 </div>
                             </td>
                         </tr>
+                        }
                     }
                 </tbody>
             </table>

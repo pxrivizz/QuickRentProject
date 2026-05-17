@@ -21,6 +21,7 @@ namespace QuickRentProject.Controllers
             var araba = context.Arabalars.FirstOrDefault(a => a.Id == arabaId);
             var model = new RezervasyonViewModel
             {
+                Musteriler = context.Kullanicilars.ToList(),
                 ArabaFkId = arabaId,
                 Araba = araba,
                 KiralamaTarihi = DateTime.Today,
@@ -39,33 +40,46 @@ namespace QuickRentProject.Controllers
                     .Include(k => k.MusteriFk)
                     .ToList()
             };
-            return View("Listele",gidenVeri);
+            return View("Listele", gidenVeri);
         }
 
         [HttpPost]
-        public IActionResult RezervasyonOlustur(RezervasyonViewModel model)
+        public IActionResult RezervasyonOlustur(RezervasyonViewModel model )
         {
             var kiralanacakAraba = context.Arabalars.FirstOrDefault(p => p.Id == model.ArabaFkId);
+            int kiraYapacakMusteriFkId = 0;
             if (kiralanacakAraba != null)
             {
+                if (HttpContext.Session.GetString("KullaniciRol") == "Calisan" || HttpContext.Session.GetString("KullaniciRol") == "Admin")
+                {
+                    kiraYapacakMusteriFkId = model.MusteriFkId;
+                }
+                else
+                {
+                    kiraYapacakMusteriFkId = int.Parse(HttpContext.Session.GetString("KullaniciId"));
+                }
                 var kiralama = new Kiralamalar
                 {
-                    MusteriFkId = int.Parse(HttpContext.Session.GetString("KullaniciId")),
+                    MusteriFkId = kiraYapacakMusteriFkId,
                     ArabaFkId = model.ArabaFkId,
                     KiralamaTarihi = model.KiralamaTarihi,
                     TeslimTarihi = model.TeslimTarihi,
                     ToplamTutar = model.ToplamTutar,
-                    Durum = "Onay Bekliyor"
+                    Durum = "Onay Bekliyor",
+                    OnaylayanCalisanFkId = 0,
                 };
                 kiralanacakAraba.Durum = "Kirada";
                 context.Kiralamalars.Add(kiralama);
                 context.SaveChanges();
+                TempData["Basari"] = "Rezervasyon talebiniz başarıyla alındı.";
                 return RedirectToAction("Anasayfa", "Musteri");
+
             }
+
             return View(model);
 
         }
-        [HttpGet]
+        [HttpPost]
         public IActionResult Onayla(int Id)
         {
             if (Id > 0)
@@ -74,12 +88,13 @@ namespace QuickRentProject.Controllers
                 onaylananRez.Durum = "Aktif";
                 context.SaveChanges();
                 TempData["Basari"] = "Rezervasyon başarıyla onaylandı.";
+                return RedirectToAction("Listele", "Rezervasyon");
 
             }
-            return RedirectToAction("Listele");
+            return RedirectToAction("Listele", "Rezervasyon");
         }
         [HttpPost]
-        public IActionResult Iptal(int Id) 
+        public IActionResult Iptal(int Id)
         {
             if (Id > 0)
             {
@@ -102,20 +117,37 @@ namespace QuickRentProject.Controllers
             }
             return RedirectToAction("Listele");
         }
-        [HttpGet]
-        public IActionResult Ekle(int kiralamaId)
+        [HttpPost]
+        public IActionResult Iade(int id)
         {
             var kiralama = context.Kiralamalars
                 .Include(k => k.ArabaFk)
-                .FirstOrDefault(k => k.Id == kiralamaId);
+                .Include(k => k.MusteriFk)
+                .FirstOrDefault(k => k.Id == id);
 
-            var ceza = new Cezalar
+            if (kiralama == null)
             {
-                KiralamaFkId = kiralamaId,
-                KiralamaFk = kiralama      
-            };
+                return NotFound();
+            }
 
-            return View(ceza);
+            return View(kiralama);
+
+        }
+        [HttpPost]
+        public IActionResult IadeAl(int id)
+        {
+            var KiralamaIade = context.Kiralamalars
+                            .Include(k => k.ArabaFk)
+                          .FirstOrDefault(k => k.Id == id);
+
+            if (KiralamaIade != null)
+            {
+                KiralamaIade.Durum = "Tamamlandi";
+                KiralamaIade.ArabaFk.Durum = "Müsait";
+                context.SaveChanges();
+
+            }
+            return RedirectToAction("Anasayfa", "Araba");
         }
     }
 }

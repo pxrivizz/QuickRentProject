@@ -1,0 +1,462 @@
+﻿@model QuickRentProject.Models.ViewModels.RaporViewModel
+@{
+    if (Context.Session.GetString("KullaniciRol") == "Admin")
+        Layout = "_AdminLayout";
+    else
+        Layout = "_CalisanLayout";
+
+    ViewData["Title"] = "Panel";
+
+    var aylar    = string.Join(",", Model.AylikGelirler.Select(a => $"\"{a.Ay}\""));
+    var gelirler = string.Join(",", Model.AylikGelirler.Select(a => a.Gelir));
+    var adetler  = string.Join(",", Model.AylikGelirler.Select(a => a.KiralamaSayisi));
+}
+
+@section Styles {
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+    :root {
+        /* Ink Theme Uyumlandırması */
+        --bg: #080e1a;
+        --surface: #0c1422;
+        --border: #152030;
+        --border-hover: #1c2d42;
+        --text-main: #dde6f0;
+        --text-muted: #7a94ad;
+        
+        --primary: #2b8cee;
+        --primary-soft: rgba(43, 140, 238, 0.1);
+        --success: #0bda5b;
+        --success-soft: rgba(11, 218, 91, 0.1);
+        --warning: #fbbf24;
+        --warning-soft: rgba(251, 191, 36, 0.1);
+        --danger: #ef4444;
+        --danger-soft: rgba(239, 68, 68, 0.1);
+        --purple: #a78bfa;
+        --purple-soft: rgba(167, 139, 250, 0.1);
+        
+        --radius: 10px;
+    }
+
+    .report-wrapper { display: flex; flex-direction: column; gap: 24px; padding: 10px 0; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    
+    .kpi-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px;
+        display: flex; align-items: center; justify-content: space-between;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(0,0,0,0.15); border-color: var(--border-hover); }
+    
+    .kpi-info { display: flex; flex-direction: column; gap: 4px; }
+    .kpi-label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .kpi-value { font-size: 26px; font-weight: 700; color: var(--text-main); line-height: 1.2; }
+    .kpi-sub { font-size: 11px; color: var(--text-muted); }
+
+    .kpi-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; border: 1px solid transparent; }
+    .kpi-icon.blue { background: var(--primary-soft); color: var(--primary); border-color: rgba(43, 140, 238, 0.15); }
+    .kpi-icon.green { background: var(--success-soft); color: var(--success); border-color: rgba(11, 218, 91, 0.15); }
+    .kpi-icon.purple { background: var(--purple-soft); color: var(--purple); border-color: rgba(167, 139, 250, 0.15); }
+    .kpi-icon.red { background: var(--danger-soft); color: var(--danger); border-color: rgba(239, 68, 68, 0.15); }
+
+    .content-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .content-grid.wide { grid-template-columns: 2fr 1fr; }
+
+    .panel-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+    .panel-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+        background: var(--bg);
+        display: flex; align-items: center; gap: 10px;
+    }
+    .panel-title { font-size: 14px; font-weight: 600; color: var(--text-main); display: flex; align-items: center; gap: 8px; }
+    .panel-title i { color: var(--primary); }
+    
+    .panel-body { padding: 20px; flex: 1; }
+
+    .chart-wrap { position: relative; height: 240px; width: 100%; }
+
+    .donut-layout { display: flex; align-items: center; gap: 24px; height: 100%; }
+    .donut-canvas-wrap { position: relative; width: 150px; height: 150px; flex-shrink: 0; }
+    .donut-legend { display: flex; flex-direction: column; gap: 12px; flex: 1; justify-content: center; }
+    
+    .legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .legend-val { margin-left: auto; font-weight: 600; color: var(--text-main); }
+
+    .progress-list { display: flex; flex-direction: column; gap: 16px; margin-top: auto; padding-top: 20px; border-top: 1px solid var(--border); }
+    .progress-info { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 12px; }
+    .progress-label { color: var(--text-muted); font-weight: 500; }
+    .progress-count { color: var(--text-main); font-weight: 600; }
+    .progress-track { height: 6px; background: var(--bg); border-radius: 10px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 10px; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+
+    .modern-table { width: 100%; border-collapse: collapse; text-align: left; }
+    .modern-table th {
+        padding: 14px 20px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px;
+        color: var(--text-muted); border-bottom: 1px solid var(--border); background: var(--bg);
+    }
+    .modern-table td { padding: 14px 20px; font-size: 13px; color: var(--text-main); border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .modern-table tbody tr:last-child td { border-bottom: none; }
+    .modern-table tbody tr:hover td { background: var(--primary-soft); }
+
+    .rank-badge {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 24px; height: 24px; border-radius: 6px; font-size: 11px; font-weight: 700;
+        background: var(--bg); color: var(--text-muted); border: 1px solid var(--border);
+    }
+    .rank-badge.top { background: var(--primary-soft); color: var(--primary); border-color: rgba(43, 140, 238, 0.2); }
+
+    .user-name { font-weight: 600; color: var(--text-main); font-size: 13px; }
+    .user-email { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .soft-badge {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 4px 10px; border-radius: 6px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .soft-badge.danger { background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.2); }
+
+    @@media (max-width: 900px) {
+        .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        .content-grid, .content-grid.wide { grid-template-columns: 1fr; }
+        .donut-layout { flex-direction: column; }
+    }
+</style>
+}
+
+<div class="report-wrapper">
+
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-info">
+                <span class="kpi-label">Toplam Gelir</span>
+                <span class="kpi-value" style="color: var(--primary);">₺@Model.ToplamGelir.ToString("N0")</span>
+                <span class="kpi-sub">Tamamlanan Kiralamalarda</span>
+            </div>
+            <div class="kpi-icon blue"><i class="fa-solid fa-sack-dollar"></i></div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-info">
+                <span class="kpi-label">Toplam Kiralama</span>
+                <span class="kpi-value" style="color: var(--success);">@Model.ToplamKiralama</span>
+                <span class="kpi-sub">@Model.AktifKiralama Aktif · @Model.TamamlananKiralama Tamamlandı</span>
+            </div>
+            <div class="kpi-icon green"><i class="fa-solid fa-calendar-days"></i></div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-info">
+                <span class="kpi-label">Toplam Araç</span>
+                <span class="kpi-value" style="color: var(--purple);">@Model.ToplamArac</span>
+                <span class="kpi-sub">@Model.MusaitArac Müsait · @Model.KiradaArac kirada</span>
+            </div>
+            <div class="kpi-icon purple"><i class="fa-solid fa-car"></i></div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-info">
+                <span class="kpi-label">Toplam Ceza</span>
+                <span class="kpi-value" style="color: var(--danger);">₺@Model.ToplamCezaTutari.ToString("N0")</span>
+                <span class="kpi-sub">@Model.ToplamCezaSayisi kayıt</span>
+            </div>
+            <div class="kpi-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        </div>
+    </div>
+
+    <div class="content-grid wide">
+        <div class="panel-card">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <i class="fa-solid fa-chart-line"></i> Aylık Gelir (Son 6 Ay)
+                </div>
+            </div>
+            <div class="panel-body">
+                <div class="chart-wrap">
+                    <canvas id="gelirChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel-card">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <i class="fa-solid fa-chart-pie"></i> Araç Durumu
+                </div>
+            </div>
+            <div class="panel-body" style="display:flex; flex-direction:column;">
+                <div class="donut-layout">
+                    <div class="donut-canvas-wrap">
+                        <canvas id="aracChart"></canvas>
+                    </div>
+                    <div class="donut-legend">
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background: var(--success);"></div>
+                            <span>Müsait</span>
+                            <span class="legend-val">@Model.MusaitArac</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background: var(--warning);"></div>
+                            <span>Kirada</span>
+                            <span class="legend-val">@Model.KiradaArac</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background: var(--danger);"></div>
+                            <span>Bakımda</span>
+                            <span class="legend-val">@Model.BakimdaArac</span>
+                        </div>
+                    </div>
+                </div>
+
+                @{ var toplamArac = Model.ToplamArac > 0 ? Model.ToplamArac : 1; }
+                <div class="progress-list">
+                    <div>
+                        <div class="progress-info">
+                            <span class="progress-label">Müsait</span>
+                            <span class="progress-count">%@((Model.MusaitArac * 100 / toplamArac))</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width:@(Model.MusaitArac * 100 / toplamArac)%; background: var(--success);"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="progress-info">
+                            <span class="progress-label">Kirada</span>
+                            <span class="progress-count">%@((Model.KiradaArac * 100 / toplamArac))</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width:@(Model.KiradaArac * 100 / toplamArac)%; background: var(--warning);"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="progress-info">
+                            <span class="progress-label">Bakımda</span>
+                            <span class="progress-count">%@((Model.BakimdaArac * 100 / toplamArac))</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width:@(Model.BakimdaArac * 100 / toplamArac)%; background: var(--danger);"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="content-grid">
+        <div class="panel-card">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <i class="fa-solid fa-users"></i> Müşteri Aktivitesi
+                </div>
+            </div>
+            <div style="overflow-x:auto;">
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Müşteri</th>
+                            <th>Kiralama</th>
+                            <th>Harcama</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (int i = 0; i < Model.TopMusteriler.Count; i++)
+                        {
+                            var m = Model.TopMusteriler[i];
+                            <tr>
+                                <td>
+                                    <span class="rank-badge @(i < 3 ? "top" : "")">@(i+1)</span>
+                                </td>
+                                <td>
+                                    <div class="user-name">@m.AdSoyad</div>
+                                    <div class="user-email">@m.Eposta</div>
+                                </td>
+                                <td style="font-weight: 600;">@m.KiralamaSayisi</td>
+                                <td style="color: var(--primary); font-weight: 600;">₺@m.ToplamHarcama.ToString("N0")</td>
+                            </tr>
+                        }
+                        @if (!Model.TopMusteriler.Any())
+                        {
+                            <tr><td colspan="4" style="text-align:center; padding:30px; color:var(--text-muted);">Veri bulunamadı</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel-card">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <i class="fa-solid fa-triangle-exclamation" style="color: var(--danger);"></i> Son Ceza Kayıtları
+                </div>
+            </div>
+            <div style="overflow-x:auto;">
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>Müşteri / Araç</th>
+                            <th>Tutar</th>
+                            <th>Tarih</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in Model.SonCezalar)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="user-name">@c.KiralamaFk?.MusteriFk?.Ad @c.KiralamaFk?.MusteriFk?.Soyad</div>
+                                    <div class="user-email">@c.KiralamaFk?.ArabaFk?.Marka @c.KiralamaFk?.ArabaFk?.Model</div>
+                                </td>
+                                <td>
+                                    <span class="soft-badge danger">
+                                        <i class="fa-solid fa-triangle-exclamation" style="font-size:10px;"></i>
+                                        ₺@c.CezaTutari?.ToString("N0")
+                                    </span>
+                                </td>
+                                <td style="color: var(--text-muted); font-size: 12px;">
+                                    @c.OlusturmaTarihi?.ToString("dd.MM.yy")
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.SonCezalar.Any())
+                        {
+                            <tr><td colspan="3" style="text-align:center; padding:30px; color:var(--text-muted);">Ceza kaydı bulunamadı</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const aylar    = [@Html.Raw(aylar)];
+    const gelirler = [@Html.Raw(gelirler)];
+    const adetler  = [@Html.Raw(adetler)];
+
+    new Chart(document.getElementById('gelirChart'), {
+        type: 'line',
+        data: {
+            labels: aylar,
+            datasets: [
+                {
+                    label: 'Gelir (₺)',
+                    data: gelirler,
+                    borderColor: '#2b8cee',
+                    backgroundColor: 'rgba(43, 140, 238, 0.1)',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#2b8cee',
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    fill: true,
+                    tension: 0.4,
+                    yAxisID: 'y'
+                },
+                {
+                    label: 'Kiralama Adedi',
+                    data: adetler,
+                    borderColor: '#a78bfa',
+                    backgroundColor: 'transparent',
+                    borderWidth: 2,
+                    borderDash: [4,4],
+                    pointBackgroundColor: '#a78bfa',
+                    pointRadius: 3,
+                    fill: false,
+                    tension: 0.4,
+                    yAxisID: 'y2'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: {
+                    labels: { color: '#7a94ad', font: { size: 12 }, boxWidth: 12 }
+                },
+                tooltip: {
+                    backgroundColor: '#0c1422',
+                    borderColor: '#152030',
+                    borderWidth: 1,
+                    titleColor: '#dde6f0',
+                    bodyColor: '#7a94ad',
+                    padding: 12
+                }
+            },
+            scales: {
+                x: {
+                    grid:  { color: '#152030', tickColor: 'transparent' },
+                    ticks: { color: '#7a94ad', font: { size: 11 } },
+                    border: { display: false }
+                },
+                y: {
+                    position: 'left',
+                    grid:  { color: '#152030', tickColor: 'transparent' },
+                    ticks: {
+                        color: '#7a94ad', font: { size: 11 },
+                        callback: v => '₺' + v.toLocaleString('tr-TR')
+                    },
+                    border: { display: false }
+                },
+                y2: {
+                    position: 'right',
+                    grid: { drawOnChartArea: false },
+                    ticks: { color: '#7a94ad', font: { size: 11 } },
+                    border: { display: false }
+                }
+            }
+        }
+    });
+
+    const m = @Model.MusaitArac;
+    const k = @Model.KiradaArac;
+    const b = @Model.BakimdaArac;
+    const totalArac = m + k + b;
+
+    new Chart(document.getElementById('aracChart'), {
+        type: 'doughnut',
+        data: {
+            labels: totalArac === 0 ? ['Durum Belirtilmemiş'] : ['Müsait', 'Kirada', 'Bakımda'],
+            datasets: [{
+                data: totalArac === 0 ? [1] : [m, k, b],
+                backgroundColor: totalArac === 0 ? ['#152030'] : ['#0bda5b', '#fbbf24', '#ef4444'],
+                borderColor: '#0c1422',
+                borderWidth: 2,
+                hoverOffset: totalArac === 0 ? 0 : 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '72%',
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#0c1422',
+                    borderColor: '#152030',
+                    borderWidth: 1,
+                    titleColor: '#dde6f0',
+                    bodyColor: '#7a94ad',
+                    padding: 12,
+                    callbacks: {
+                        label: function(context) {
+                            if (totalArac === 0) return ' 0 Araç';
+                            return ' ' + context.parsed + ' Araç';
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+}

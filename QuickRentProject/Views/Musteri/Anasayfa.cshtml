@@ -8,8 +8,9 @@
 @section Filters {
     <form method="get" asp-action="Anasayfa" asp-controller="Musteri"
           style="display:flex;align-items:center;gap:10px;flex:1">
+        
+        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
 
-        <!-- Araç Tipi -->
         <select name="tip" class="filter-select" onchange="this.form.submit()">
             <option value="">Tüm Araç Tipleri</option>
             <option value="Sedan"    selected="@(Model.ArabaTur == "Sedan")">Sedan</option>
@@ -20,7 +21,6 @@
             <option value="Elektrik" selected="@(Model.ArabaTur == "Elektrik")">Elektrik</option>
         </select>
 
-        <!-- Durum -->
         <select name="durum" class="filter-select" onchange="this.form.submit()">
             <option value="">Tüm Araçlar</option>
             <option value="Müsait"  selected="@(Model.ArabaDurum == "Müsait")">Müsait</option>
@@ -28,17 +28,12 @@
             <option value="Bakımda" selected="@(Model.ArabaDurum == "Bakımda")">Bakımda</option>
         </select>
 
-        <!-- Arama -->
         <div class="filter-search">
             <i class="fa-solid fa-magnifying-glass"></i>
             <input type="text" name="arama" value="@Model.Arama"
                    placeholder="Model veya ID ile ara..." />
         </div>
 
-        <!-- Filtrele butonu -->
-        <button type="submit" style="display:none"></button>
-
-        <!-- Filtreleri temizle -->
         @if (!string.IsNullOrEmpty(Model.ArabaTur) || !string.IsNullOrEmpty(Model.ArabaDurum) || !string.IsNullOrEmpty(Model.Arama))
         {
             <a asp-action="Anasayfa" asp-controller="Musteri"
@@ -46,24 +41,21 @@
                 <i class="fa-solid fa-xmark"></i> Temizle
             </a>
         }
-
     </form>
 }
 
-<!-- ── Araç Kartları ─────────────────────────────────────── -->
 <div class="vehicle-grid">
     @foreach (var arac in Model.Arabalar)
     {
-       var statusClass = arac.Durum switch
+        var statusClass = arac.Durum switch
         {
             "Müsait" => "status-available-card",
             "Kirada" => "status-rented-card",
             "Bakımda" => "status-maintenance-card",
             _ => ""
         };
-        <div class="vehicle-card">
 
-            <!-- Fotoğraf -->
+        <div class="vehicle-card">
             <div class="vehicle-card-image">
                 @if (!string.IsNullOrEmpty(arac.FotoUrl))
                 {
@@ -71,90 +63,187 @@
                 }
                 else
                 {
-                    <div style="display:flex;flex-direction:column;align-items:center;
-                                justify-content:center;height:100%;color:#4a5568">
-                        <i class="fa-solid fa-car" style="font-size:40px;opacity:.3"></i>
+                    <div class="no-image-placeholder">
+                        <i class="fa-solid fa-car"></i>
                     </div>
                 }
                 <span class="vehicle-card-status @statusClass">@arac.Durum</span>
             </div>
 
-            <!-- Bilgiler -->
             <div class="vehicle-card-body">
                 <div class="vehicle-card-header">
-                    <div>
+                    <div class="header-main">
                         <div class="vehicle-card-name">@arac.Marka @arac.Model</div>
                         <div class="vehicle-card-year">
                             @arac.Yil.Year • @arac.Tip
                         </div>
                     </div>
-                    <div>
-                        <div class="vehicle-card-price">
-                            ₺@arac.GunlukFiyat.ToString("N0")
-                            <span>/ gün</span>
-                        </div>
+                    <div class="vehicle-card-price">
+                        ₺@arac.GunlukFiyat.ToString("N0")
+                        <span>/ gün</span>
                     </div>
                 </div>
 
-                <!-- Özellikler -->
                 <div class="vehicle-card-specs">
-                    <div class="spec-item">
-                        <i class="fa-solid fa-gauge"></i>
-                        @arac.Kilometre.ToString("N0") km
+                    <div class="spec-item" title="Kilometre">
+                        <i class="fa-solid fa-gauge-high"></i>
+                        <span>@arac.Kilometre.ToString("N0") km</span>
                     </div>
-                        <div class="spec-item">
-                            <i class="fa-solid fa-circle-info"></i>
-                            @arac.Aciklama
-                        </div>
+                    <div class="spec-item" title="Vites">
+                        <span class="material-symbols-outlined">auto_transmission</span>
+                        <span>@arac.VitesTuru</span>
+                    </div>
+                    <div class="spec-item spec-description" title="@arac.Aciklama">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span>@arac.Aciklama</span>
+                    </div>
                 </div>
-
-                <!-- Kiralama butonu -->
-                @if (arac.Durum == "Müsait")
-                {
-                    <a asp-controller="Rezervasyon" asp-action="RezervasyonOlustur"
-                       asp-route-arabaId="@arac.Id"
-                       class="btn-kirala">
-                        <i class="fa-solid fa-key"></i> Kirala
-                    </a>
-                }
-                else
-                {
-                    <button class="btn-kirala btn-kirala-disabled" disabled>
-                        @arac.Durum
-                    </button>
-                }
-
+                
+                <div class="card-footer">
+                    @if (arac.Durum == "Müsait")
+                    {
+                        <a asp-controller="Rezervasyon" asp-action="RezervasyonOlustur"
+                           asp-route-arabaId="@arac.Id"
+                           class="btn-kirala">
+                            <i class="fa-solid fa-key"></i> Kirala
+                        </a>
+                    }
+                    else
+                    {
+                        <button class="btn-kirala btn-kirala-disabled" disabled>
+                            @arac.Durum
+                        </button>
+                    }
+                </div>
             </div>
         </div>
     }
 
     @if (!Model.Arabalar.Any())
     {
-        <div style="grid-column:1/-1;text-align:center;padding:60px 0;color:var(--text-secondary)">
-            <i class="fa-solid fa-car" style="font-size:40px;margin-bottom:12px;display:block;opacity:.3"></i>
-            <p>Araç bulunamadı.</p>
+        <div class="empty-state">
+            <i class="fa-solid fa-car-on"></i>
+            <p>Aradığınız kriterlere uygun araç bulunamadı.</p>
         </div>
     }
 </div>
 
 @section Styles {
 <style>
-.btn-kirala {
-    display: flex; align-items: center; justify-content: center; gap: 6px;
-    width: 100%; margin-top: 12px; padding: 9px;
-    background: var(--accent-blue); color: #fff;
-    border: none; border-radius: 8px;
-    font-size: 13px; font-weight: 500;
-    text-decoration: none; cursor: pointer;
-    transition: opacity .15s;
-}
-.btn-kirala:hover { opacity: .85; }
-.btn-kirala-disabled {
-    background: var(--nav-hover-bg);
-    color: var(--text-secondary);
-    border: 1px solid var(--card-border);
-    cursor: not-allowed;
-    opacity: .6;
-}
+    /* Grid Yapılandırması */
+    .vehicle-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 25px;
+        padding: 20px 0;
+    }
+
+    /* Kart Ana İskeleti */
+    .vehicle-card {
+        background: #1a2632;
+        border: 1px solid #233648;
+        border-radius: 20px;
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        display: flex;
+        flex-direction: column;
+        height: %;
+    }
+
+    .vehicle-card:hover {
+        transform: translateY(-8px);
+        border-color: var(--accent-blue);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Resim Alanı */
+    .vehicle-card-image {
+        position: relative;
+        height: 200px;
+        background: #0d1117;
+    }
+
+    .vehicle-card-image img {
+        width: 100%; height: 100%; object-fit: cover;
+    }
+
+    .no-image-placeholder {
+        display: flex; height: 100%; align-items: center; justify-content: center;
+        color: #233648; font-size: 50px;
+    }
+
+    /* Durum Etiketleri */
+    .vehicle-card-status {
+        position: absolute; top: 15px; left: 15px;
+        padding: 5px 12px; border-radius: 8px;
+        font-size: 10px; font-weight: 800; text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .status-available-card { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .status-rented-card { background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .status-maintenance-card { background: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.3); }
+
+    /* İçerik Alanı */
+    .vehicle-card-body { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+
+    .vehicle-card-header {
+        display: flex; justify-content: space-between;
+        align-items: flex-start; margin-bottom: 20px;
+    }
+
+    .vehicle-card-name { color: #fff; font-size: 19px; font-weight: 700; }
+    .vehicle-card-year { color: #92adc9; font-size: 13px; margin-top: 4px; }
+
+    .vehicle-card-price { text-align: right; color: var(--accent-blue); font-weight: 800; font-size: 22px; }
+    .vehicle-card-price span { color: #92adc9; font-size: 12px; font-weight: 400; display: block; }
+
+    /* Teknik Bilgi Satırları */
+    .vehicle-card-specs {
+        display: grid; grid-template-columns: 1fr 1fr;
+        gap: 15px; padding-top: 15px;
+        border-top: 1px solid #233648;
+    }
+
+    .spec-item {
+        display: flex; align-items: center; gap: 10px;
+        color: #92adc9; font-size: 13px;
+    }
+
+    .spec-item i, .spec-item .material-symbols-outlined {
+        color: var(--accent-blue); font-size: 18px !important;
+    }
+
+    .spec-description {
+        grid-column: span 2;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* Buton Tasarımı */
+    .card-footer { margin-top: auto; padding-top: 20px; }
+
+    .btn-kirala {
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        width: 100%; padding: 12px;
+        background: var(--accent-blue); color: #fff;
+        border-radius: 12px; font-weight: 600; font-size: 14px;
+        text-decoration: none; transition: background 0.3s;
+    }
+
+    .btn-kirala:hover { background: #1a7bd9; }
+
+    .btn-kirala-disabled {
+        background: #233648; color: #56718c;
+        cursor: not-allowed; border: 1px solid #2d455c;
+    }
+
+    .empty-state {
+        grid-column: 1/-1; text-align: center; padding: 100px 0;
+        color: #56718c; font-size: 18px;
+    }
+
+    .empty-state i { font-size: 60px; margin-bottom: 20px; opacity: 0.2; display: block; }
 </style>
 }

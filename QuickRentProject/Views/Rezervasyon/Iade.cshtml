@@ -5,144 +5,417 @@
     ViewData["Title"] = "İade Kaydı";
 }
 
-<div class="iade-wrapper">
+@section Styles {
+<style>
+    :root {
+        --bg:          #080f1a;
+        --surface:     #0e1623;
+        --surface2:    #131e2e;
+        --surface3:    #1a2640;
+        --border:      #1e2d45;
+        --border2:     #243552;
+        --blue:        #3b82f6;
+        --blue-dim:    rgba(59,130,246,.1);
+        --blue-glow:   rgba(59,130,246,.2);
+        --green:       #10b981;
+        --green-dim:   rgba(16,185,129,.1);
+        --green-glow:  rgba(16,185,129,.2);
+        --amber:       #f59e0b;
+        --amber-dim:   rgba(245,158,11,.1);
+        --muted:       #64748b;
+        --muted2:      #94a3b8;
+        --white:       #e8edf5;
+        --radius:      12px;
+        --ease:        cubic-bezier(.4,0,.2,1);
+    }
 
-    <div class="iade-header">
-        <div>
-            <h1 class="iade-baslik">
-                <i class="fa-solid fa-arrow-left" style="color:#3b82f6"></i>
-                İade Kaydı
-            </h1>
-            <p class="iade-alt">Aracı teslim alın ve kiralama sürecini tamamlayın.</p>
+    /* ── Wrapper ─────────────────────────── */
+    .iade-wrap {
+        max-width: 900px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        animation: fadeUp .35s var(--ease) both;
+    }
+    @@keyframes fadeUp {
+        from { opacity:0; transform:translateY(14px); }
+        to   { opacity:1; transform:translateY(0); }
+    }
+
+    /* ── Page header ─────────────────────── */
+    .iade-ph {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+    .iade-ph-left { display:flex; align-items:center; gap:16px; }
+    .iade-ph-icon {
+        width: 48px; height: 48px;
+        border-radius: var(--radius);
+        background: var(--green-dim);
+        border: 1px solid rgba(16,185,129,.2);
+        display: flex; align-items: center; justify-content: center;
+        color: var(--green);
+        font-size: 20px;
+        box-shadow: 0 0 18px var(--green-glow);
+        flex-shrink: 0;
+    }
+    .iade-ph-title { font-size: 20px; font-weight: 700; color: var(--white); }
+    .iade-ph-sub   { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .iade-ph-back {
+        display: flex; align-items: center; gap: 6px;
+        padding: 8px 16px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--muted2);
+        font-size: 13px;
+        text-decoration: none;
+        transition: color .2s, background .2s;
+    }
+    .iade-ph-back:hover { color: var(--white); background: var(--surface3); }
+
+    /* ── Info cards ──────────────────────── */
+    .iade-info-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1px;
+        background: var(--border);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+    }
+    .iade-info-card {
+        background: var(--surface2);
+        padding: 18px 20px;
+        transition: background .2s;
+    }
+    .iade-info-card:hover { background: var(--surface3); }
+    .iade-info-label {
+        display: flex; align-items: center; gap: 6px;
+        font-size: 10px; font-weight: 700;
+        letter-spacing: .08em; text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 8px;
+    }
+    .iade-info-label i { color: var(--blue); font-size: 11px; }
+    .iade-info-val {
+        font-size: 15px; font-weight: 600; color: var(--white);
+    }
+    .iade-info-val.accent { color: var(--blue); }
+    .iade-info-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* ── Section card ────────────────────── */
+    .iade-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+    }
+    .iade-card-head {
+        display: flex; align-items: center; gap: 10px;
+        padding: 16px 22px;
+        background: var(--surface2);
+        border-bottom: 1px solid var(--border);
+    }
+    .iade-card-head-icon {
+        width: 28px; height: 28px;
+        border-radius: 7px;
+        background: var(--green-dim);
+        border: 1px solid rgba(16,185,129,.2);
+        display: flex; align-items: center; justify-content: center;
+        color: var(--green); font-size: 12px;
+    }
+    .iade-card-head-label {
+        font-size: 13px; font-weight: 700;
+        color: var(--white);
+    }
+    .iade-card-body { padding: 22px; }
+
+    /* ── Form ────────────────────────────── */
+    .iade-form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+    }
+    .iade-fg { display: flex; flex-direction: column; gap: 7px; }
+    .iade-fg.full { grid-column: 1/-1; }
+    .iade-fg label {
+        font-size: 11px; font-weight: 700;
+        letter-spacing: .07em; text-transform: uppercase;
+        color: var(--muted2);
+    }
+
+    .iade-input,
+    .iade-select,
+    .iade-textarea {
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--white);
+        font-size: 13px;
+        padding: 10px 13px;
+        outline: none;
+        width: 100%;
+        font-family: inherit;
+        transition: border-color .2s, box-shadow .2s;
+    }
+    .iade-input:focus,
+    .iade-select:focus,
+    .iade-textarea:focus {
+        border-color: var(--blue);
+        box-shadow: 0 0 0 3px var(--blue-dim);
+    }
+    .iade-input::placeholder,
+    .iade-textarea::placeholder { color: var(--muted); }
+    .iade-select { cursor: pointer; appearance: none; }
+    .iade-select-wrap { position: relative; }
+    .iade-select-wrap::after {
+        content: '\f078';
+        font-family: 'Font Awesome 6 Free';
+        font-weight: 900;
+        position: absolute; right: 12px; top: 50%;
+        transform: translateY(-50%);
+        color: var(--muted); pointer-events: none;
+        font-size: 11px;
+    }
+    .iade-textarea { resize: vertical; min-height: 90px; }
+
+    .iade-input-wrap {
+        display: flex; align-items: center;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        transition: border-color .2s, box-shadow .2s;
+    }
+    .iade-input-wrap:focus-within {
+        border-color: var(--blue);
+        box-shadow: 0 0 0 3px var(--blue-dim);
+    }
+    .iade-input-wrap .iade-input {
+        border: none; background: transparent;
+        box-shadow: none !important;
+        flex: 1;
+    }
+    .iade-input-wrap .iade-input:focus { box-shadow: none; }
+    .iade-suffix {
+        padding: 0 13px; color: var(--muted);
+        font-size: 12px; font-weight: 600;
+        border-left: 1px solid var(--border);
+        height: 100%; display: flex;
+        align-items: center; white-space: nowrap;
+    }
+
+    /* Durum options */
+    .iade-durum-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+    .iade-durum-opt { display: none; }
+    .iade-durum-label {
+        display: flex; align-items: center; gap: 10px;
+        padding: 12px 14px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: border-color .2s, background .2s;
+        font-size: 13px; color: var(--muted2);
+    }
+    .iade-durum-label i { font-size: 15px; }
+    .iade-durum-opt:checked + .iade-durum-label {
+        border-color: var(--green);
+        background: var(--green-dim);
+        color: var(--white);
+    }
+    .iade-durum-opt.amber:checked + .iade-durum-label {
+        border-color: var(--amber);
+        background: var(--amber-dim);
+        color: var(--white);
+    }
+
+    /* ── Footer actions ──────────────────── */
+    .iade-actions {
+        display: flex; align-items: center;
+        justify-content: space-between; gap: 12px;
+        flex-wrap: wrap;
+    }
+    .btn-ceza {
+        display: flex; align-items: center; gap: 7px;
+        padding: 10px 18px;
+        background: var(--amber-dim);
+        border: 1px solid rgba(245,158,11,.3);
+        border-radius: 8px; color: var(--amber);
+        font-size: 13px; font-weight: 500;
+        text-decoration: none;
+        transition: background .2s;
+    }
+    .btn-ceza:hover { background: rgba(245,158,11,.18); }
+    .btn-iptal {
+        padding: 10px 20px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 8px; color: var(--muted2);
+        font-size: 13px; text-decoration: none;
+        transition: color .2s;
+    }
+    .btn-iptal:hover { color: var(--white); }
+    .btn-onayla {
+        display: flex; align-items: center; gap: 8px;
+        padding: 10px 26px;
+        background: var(--green);
+        color: #fff; border: none;
+        border-radius: 8px;
+        font-size: 13px; font-weight: 700;
+        cursor: pointer;
+        transition: opacity .2s, box-shadow .2s, transform .2s;
+        font-family: inherit;
+        box-shadow: 0 4px 14px var(--green-glow);
+    }
+    .btn-onayla:hover {
+        opacity: .9;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px var(--green-glow);
+    }
+    .btn-onayla:active { transform: translateY(0); }
+
+    @@media (max-width: 680px) {
+        .iade-info-grid  { grid-template-columns: repeat(2,1fr); }
+        .iade-form-grid  { grid-template-columns: 1fr; }
+        .iade-durum-grid { grid-template-columns: 1fr; }
+        .iade-actions    { flex-direction: column; align-items: stretch; }
+        .btn-ceza, .btn-iptal, .btn-onayla { text-align:center; justify-content:center; }
+    }
+</style>
+}
+
+<div class="iade-wrap">
+
+    <!-- Page header -->
+    <div class="iade-ph">
+        <div class="iade-ph-left">
+            <div class="iade-ph-icon">
+                <i class="fa-solid fa-arrow-turn-down"></i>
+            </div>
+            <div>
+                <div class="iade-ph-title">İade Kaydı</div>
+                <div class="iade-ph-sub">Aracı teslim alın ve kiralama sürecini tamamlayın.</div>
+            </div>
         </div>
-        <a asp-controller="Rezervasyon" asp-action="Listele" class="btn-geri">
-            <i class="fa-solid fa-chevron-left"></i>
-            Geri Dön
+        <a asp-controller="Rezervasyon" asp-action="Listele" class="iade-ph-back">
+            <i class="fa-solid fa-chevron-left"></i> Geri Dön
         </a>
     </div>
 
-    <div class="iade-bilgi-grid">
-
-        <div class="iade-bilgi-kart">
-            <div class="iade-bilgi-label">
-                <i class="fa-solid fa-hashtag"></i> Rezervasyon
-            </div>
-            <div class="iade-bilgi-deger">#@Model.Id</div>
+    <!-- Info cards -->
+    <div class="iade-info-grid">
+        <div class="iade-info-card">
+            <div class="iade-info-label"><i class="fa-solid fa-hashtag"></i> Rezervasyon</div>
+            <div class="iade-info-val accent">#@Model.Id</div>
         </div>
-
-        <div class="iade-bilgi-kart">
-            <div class="iade-bilgi-label">
-                <i class="fa-solid fa-user"></i> Müşteri
-            </div>
-            <div class="iade-bilgi-deger">
-                @Model.MusteriFk?.Ad @Model.MusteriFk?.Soyad
-            </div>
+        <div class="iade-info-card">
+            <div class="iade-info-label"><i class="fa-solid fa-user"></i> Müşteri</div>
+            <div class="iade-info-val">@Model.MusteriFk?.Ad @Model.MusteriFk?.Soyad</div>
         </div>
-
-        <div class="iade-bilgi-kart">
-            <div class="iade-bilgi-label">
-                <i class="fa-solid fa-car"></i> Araç
-            </div>
-            <div class="iade-bilgi-deger">
-                @Model.ArabaFk?.Marka @Model.ArabaFk?.Model
-                <span style="font-size:13px;color:#8892a4">
-                    (@Model.ArabaFk?.Plaka)
-                </span>
-            </div>
+        <div class="iade-info-card">
+            <div class="iade-info-label"><i class="fa-solid fa-car"></i> Araç</div>
+            <div class="iade-info-val">@Model.ArabaFk?.Marka @Model.ArabaFk?.Model</div>
+            <div class="iade-info-sub">@Model.ArabaFk?.Plaka</div>
         </div>
-
-        <div class="iade-bilgi-kart">
-            <div class="iade-bilgi-label">
-                <i class="fa-solid fa-calendar"></i> Kiralama Tarihi
-            </div>
-            <div class="iade-bilgi-deger">
-                @Model.KiralamaTarihi?.ToString("dd.MM.yyyy")
-            </div>
+        <div class="iade-info-card">
+            <div class="iade-info-label"><i class="fa-solid fa-calendar"></i> Kiralama Tarihi</div>
+            <div class="iade-info-val">@Model.KiralamaTarihi?.ToString("dd.MM.yyyy")</div>
         </div>
-
-        <div class="iade-bilgi-kart">
-            <div class="iade-bilgi-label">
-                <i class="fa-solid fa-calendar-check"></i> Planlanan İade
-            </div>
-            <div class="iade-bilgi-deger">
-                @Model.TeslimTarihi?.ToString("dd.MM.yyyy")
-            </div>
+        <div class="iade-info-card">
+            <div class="iade-info-label"><i class="fa-solid fa-calendar-check"></i> Planlanan İade</div>
+            <div class="iade-info-val">@Model.TeslimTarihi?.ToString("dd.MM.yyyy")</div>
         </div>
-
-        <div class="iade-bilgi-kart">
-            <div class="iade-bilgi-label">
-                <i class="fa-solid fa-sack-dollar"></i> Toplam Tutar
-            </div>
-            <div class="iade-bilgi-deger" style="color:#3b82f6">
-                ₺@Model.ToplamTutar.ToString("N0")
-            </div>
+        <div class="iade-info-card">
+            <div class="iade-info-label"><i class="fa-solid fa-sack-dollar"></i> Toplam Tutar</div>
+            <div class="iade-info-val accent">₺@Model.ToplamTutar.ToString("N0")</div>
         </div>
-
     </div>
 
-    <!-- İade Formu -->
-    <form asp-action="IadeKaydet" asp-controller="Rezervasyon"
+    <!-- Form -->
+    <form asp-action="IadeAl" asp-controller="Rezervasyon"
           asp-route-id="@Model.Id" method="post">
         @Html.AntiForgeryToken()
 
-        <div class="iade-form-kart">
-
-            <div class="iade-form-baslik">
-                <i class="fa-solid fa-clipboard-check" style="color:#10b981"></i>
-                İade Onayı
+        <div class="iade-card">
+            <div class="iade-card-head">
+                <div class="iade-card-head-icon"><i class="fa-solid fa-clipboard-check"></i></div>
+                <span class="iade-card-head-label">İade Bilgileri</span>
             </div>
+            <div class="iade-card-body">
+                <div class="iade-form-grid">
 
-            <!-- Gerçek İade Tarihi -->
-            <div class="iade-form-group">
-                <label>Gerçek İade Tarihi</label>
-                <input type="date" name="gercekIadeTarihi"
-                       class="iade-input"
-                       value="@DateTime.Today.ToString("yyyy-MM-dd")" />
-            </div>
+                    <!-- Gerçek iade tarihi -->
+                    <div class="iade-fg">
+                        <label>Gerçek İade Tarihi</label>
+                        <input type="date" name="gercekIadeTarihi"
+                               class="iade-input"
+                               value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    </div>
 
-            <!-- Araç Durumu -->
-            <div class="iade-form-group">
-                <label>Araç Teslim Durumu</label>
-                <select name="aracDurumu" class="iade-select">
-                    <option value="Müsait">Temiz ve Hasarsız — Müsait</option>
-                    <option value="Bakımda">Bakım Gerekiyor — Bakımda</option>
-                </select>
-            </div>
+                    <!-- Güncel km -->
+                    <div class="iade-fg">
+                        <label>Güncel Kilometre</label>
+                        <div class="iade-input-wrap">
+                            <input type="number" name="guncelKilometre"
+                                   class="iade-input"
+                                   placeholder="@Model.ArabaFk?.Kilometre" />
+                            <span class="iade-suffix">km</span>
+                        </div>
+                    </div>
 
-            <!-- Kilometre -->
-            <div class="iade-form-group">
-                <label>Güncel Kilometre</label>
-                <div class="iade-input-wrap">
-                    <input type="number" name="guncelKilometre"
-                           class="iade-input"
-                           placeholder="@Model.ArabaFk?.Kilometre" />
-                    <span class="iade-input-suffix">km</span>
+                    <!-- Araç durumu -->
+                    <div class="iade-fg full">
+                        <label>Araç Teslim Durumu</label>
+                        <div class="iade-durum-grid">
+                            <div>
+                                <input type="radio" name="aracDurumu" value="Müsait"
+                                       id="dur1" class="iade-durum-opt" checked />
+                                <label for="dur1" class="iade-durum-label">
+                                    <i class="fa-solid fa-circle-check" style="color:var(--green)"></i>
+                                    Temiz ve Hasarsız — Müsait
+                                </label>
+                            </div>
+                            <div>
+                                <input type="radio" name="aracDurumu" value="Bakımda"
+                                       id="dur2" class="iade-durum-opt amber" />
+                                <label for="dur2" class="iade-durum-label">
+                                    <i class="fa-solid fa-wrench" style="color:var(--amber)"></i>
+                                    Bakım Gerekiyor — Bakımda
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Notlar -->
+                    <div class="iade-fg full">
+                        <label>Notlar <span style="font-weight:400;text-transform:none;color:var(--muted)">(opsiyonel)</span></label>
+                        <textarea name="notlar" class="iade-textarea"
+                                  placeholder="Araç teslimi hakkında notlar..."></textarea>
+                    </div>
+
                 </div>
             </div>
-
-            <!-- Notlar -->
-            <div class="iade-form-group">
-                <label>Notlar (Opsiyonel)</label>
-                <textarea name="notlar" class="iade-textarea" rows="3"
-                          placeholder="Araç teslimi hakkında notlar..."></textarea>
-            </div>
-
         </div>
 
-        <!-- Butonlar -->
-        <div class="iade-actions">
-
-            <!-- Ceza Ekle -->
+        <!-- Actions -->
+        <div class="iade-actions" style="margin-top:8px">
             <a asp-controller="Ceza" asp-action="Ekle"
-               asp-route-kiralamaId="@Model.Id"
+               asp-route-id="@Model.Id"
                class="btn-ceza">
                 <i class="fa-solid fa-triangle-exclamation"></i>
                 Ceza Ekle
             </a>
-
-            <div style="display:flex;gap:12px">
-                <a asp-controller="Rezervasyon" asp-action="Listele"
-                   class="btn-iptal">
+            <div style="display:flex;gap:10px;align-items:center">
+                <a asp-controller="Rezervasyon" asp-action="Listele" class="btn-iptal">
                     İptal
                 </a>
                 <button type="submit" class="btn-onayla">
@@ -150,152 +423,7 @@
                     İadeyi Tamamla
                 </button>
             </div>
-
         </div>
 
     </form>
-
 </div>
-
-@section Styles {
-<style>
-.iade-wrapper { max-width: 860px; margin: 0 auto; }
-
-/* Başlık */
-.iade-header {
-    display: flex; align-items: flex-start;
-    justify-content: space-between; margin-bottom: 24px;
-}
-.iade-baslik {
-    font-size: 22px; font-weight: 700;
-    color: #e8eaf0; display: flex;
-    align-items: center; gap: 10px;
-}
-.iade-alt { font-size: 13px; color: #8892a4; margin-top: 4px; }
-.btn-geri {
-    display: flex; align-items: center; gap: 6px;
-    padding: 8px 16px;
-    background: #1e2535;
-    border: 1px solid #1e2d45;
-    border-radius: 8px; color: #8892a4;
-    font-size: 13px; text-decoration: none;
-    transition: color .15s;
-}
-.btn-geri:hover { color: #e8eaf0; }
-
-/* Bilgi grid */
-.iade-bilgi-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1px;
-    background: #1e2d45;
-    border: 1px solid #1e2d45;
-    border-radius: 12px;
-    overflow: hidden;
-    margin-bottom: 20px;
-}
-.iade-bilgi-kart {
-    background: #161d2e; padding: 16px 20px;
-}
-.iade-bilgi-label {
-    font-size: 11px; font-weight: 600;
-    letter-spacing: .05em; color: #8892a4;
-    margin-bottom: 6px;
-    display: flex; align-items: center; gap: 5px;
-}
-.iade-bilgi-deger {
-    font-size: 15px; font-weight: 600; color: #e8eaf0;
-}
-
-/* Form kartı */
-.iade-form-kart {
-    background: #161d2e;
-    border: 1px solid #1e2d45;
-    border-radius: 12px; padding: 24px;
-    margin-bottom: 16px;
-}
-.iade-form-baslik {
-    display: flex; align-items: center; gap: 8px;
-    font-size: 15px; font-weight: 600;
-    color: #e8eaf0; margin-bottom: 20px;
-}
-.iade-form-group { margin-bottom: 18px; }
-.iade-form-group label {
-    display: block; font-size: 13px;
-    color: #8892a4; margin-bottom: 8px;
-}
-.iade-input, .iade-select {
-    width: 100%; background: #1e2535;
-    border: 1px solid #1e2d45;
-    border-radius: 8px; color: #e8eaf0;
-    font-size: 13px; padding: 10px 12px;
-    outline: none; transition: border-color .2s;
-    font-family: inherit;
-}
-.iade-input:focus, .iade-select:focus { border-color: #3b82f6; }
-.iade-input::placeholder { color: #4a5568; }
-.iade-select { cursor: pointer; }
-.iade-input-wrap {
-    display: flex; align-items: center;
-    background: #1e2535;
-    border: 1px solid #1e2d45;
-    border-radius: 8px;
-    transition: border-color .2s;
-}
-.iade-input-wrap:focus-within { border-color: #3b82f6; }
-.iade-input-wrap .iade-input {
-    border: none; border-radius: 0;
-}
-.iade-input-suffix {
-    padding: 0 12px; color: #8892a4;
-    font-size: 13px; flex-shrink: 0;
-}
-.iade-textarea {
-    width: 100%; background: #1e2535;
-    border: 1px solid #1e2d45; border-radius: 8px;
-    color: #e8eaf0; font-size: 13px; padding: 10px 12px;
-    outline: none; resize: vertical; min-height: 80px;
-    font-family: inherit; transition: border-color .2s;
-}
-.iade-textarea:focus { border-color: #3b82f6; }
-.iade-textarea::placeholder { color: #4a5568; }
-
-/* Butonlar */
-.iade-actions {
-    display: flex; align-items: center;
-    justify-content: space-between; gap: 12px;
-}
-.btn-ceza {
-    display: flex; align-items: center; gap: 6px;
-    padding: 10px 18px;
-    background: rgba(245,158,11,0.1);
-    border: 1px solid rgba(245,158,11,0.3);
-    border-radius: 8px; color: #f59e0b;
-    font-size: 13px; font-weight: 500;
-    text-decoration: none; transition: background .15s;
-}
-.btn-ceza:hover { background: rgba(245,158,11,0.18); }
-.btn-iptal {
-    padding: 10px 22px;
-    background: #1e2535;
-    border: 1px solid #1e2d45;
-    border-radius: 8px; color: #8892a4;
-    font-size: 13px; text-decoration: none;
-    transition: color .15s;
-}
-.btn-iptal:hover { color: #e8eaf0; }
-.btn-onayla {
-    display: flex; align-items: center; gap: 8px;
-    padding: 10px 24px; background: #10b981;
-    color: #fff; border: none; border-radius: 8px;
-    font-size: 13px; font-weight: 600;
-    cursor: pointer; transition: opacity .15s;
-}
-.btn-onayla:hover { opacity: .88; }
-
-@@media (max-width: 700px) {
-    .iade-bilgi-grid { grid-template-columns: repeat(2, 1fr); }
-    .iade-actions    { flex-direction: column; align-items: stretch; }
-}
-</style>
-}

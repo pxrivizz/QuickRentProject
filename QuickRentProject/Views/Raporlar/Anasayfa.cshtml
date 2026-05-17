@@ -1,325 +1,450 @@
-﻿@using QuickRentProject.Models.Entities
+﻿@model QuickRentProject.Models.ViewModels.RaporViewModel
 @{
-    Layout = "_CalisanLayout";
-    ViewData["Title"] = "Özet Rapor";
-    ViewData["Subtitle"] = "Filo performansı ve gelir genel bakışı.";
-    ViewData["ActiveMenu"] = "raporlar";
+    if (Context.Session.GetString("KullaniciRol") == "Admin")
+        Layout = "_AdminLayout";
+    else
+        Layout = "_CalisanLayout";
 
-    var kiralamalars  = ViewBag.Kiralamalars  as List<Kiralamalar> ?? new();
-    var toplamGelir   = ViewBag.ToplamGelir   as decimal? ?? 0;
-    var aktifSayisi   = ViewBag.AktifSayisi   as int? ?? 0;
-    var bekleyenSayisi = ViewBag.BekleyenSayisi as int? ?? 0;
-    var musaitOrani   = ViewBag.MusaitOrani   as int? ?? 0;
+    ViewData["Title"] = "Raporlar";
+
+    var aylar    = string.Join(",", Model.AylikGelirler.Select(a => $"\"{a.Ay}\""));
+    var gelirler = string.Join(",", Model.AylikGelirler.Select(a => a.Gelir));
+    var adetler  = string.Join(",", Model.AylikGelirler.Select(a => a.KiralamaSayisi));
 }
-
-<!-- Stat Kartları -->
-<div class="rapor-stat-grid">
-
-    <div class="rapor-stat-kart rapor-mavi">
-        <div class="rapor-stat-ust">
-            <span class="rapor-stat-label">Toplam Gelir</span>
-        </div>
-        <div class="rapor-stat-deger">₺@toplamGelir.ToString("N0")</div>
-        <div class="rapor-stat-alt">
-            <i class="fa-solid fa-arrow-trend-up"></i>
-            Tüm zamanlardaki toplam
-        </div>
-        <div class="rapor-stat-icon">
-            <i class="fa-solid fa-sack-dollar"></i>
-        </div>
-    </div>
-
-    <div class="rapor-stat-kart rapor-yesil">
-        <div class="rapor-stat-ust">
-            <span class="rapor-stat-label">Aktif Kiralamalar</span>
-        </div>
-        <div class="rapor-stat-deger">@aktifSayisi</div>
-        <div class="rapor-stat-alt">
-            <i class="fa-solid fa-arrow-trend-up"></i>
-            Şu an devam eden
-        </div>
-        <div class="rapor-stat-icon">
-            <i class="fa-solid fa-key"></i>
-        </div>
-    </div>
-
-    <div class="rapor-stat-kart rapor-turuncu">
-        <div class="rapor-stat-ust">
-            <span class="rapor-stat-label">Bekleyen İadeler</span>
-        </div>
-        <div class="rapor-stat-deger">@bekleyenSayisi</div>
-        <div class="rapor-stat-alt">
-            <i class="fa-solid fa-clock"></i>
-            Onay bekliyor
-        </div>
-        <div class="rapor-stat-icon">
-            <i class="fa-solid fa-clock-rotate-left"></i>
-        </div>
-    </div>
-
-    <div class="rapor-stat-kart rapor-mor">
-        <div class="rapor-stat-ust">
-            <span class="rapor-stat-label">Filo Uygunluğu</span>
-        </div>
-        <div class="rapor-stat-deger">%@musaitOrani</div>
-        <div class="rapor-stat-alt">
-            <i class="fa-solid fa-arrow-trend-up"></i>
-            Müsait araç oranı
-        </div>
-        <div class="rapor-stat-icon">
-            <i class="fa-solid fa-car"></i>
-        </div>
-    </div>
-
-</div>
-
-<!-- Grafikler -->
-<div class="rapor-grafik-grid">
-
-    <!-- Araç Tipi Dağılımı (Donut) -->
-    <div class="card">
-        <div class="card-header">
-            <div class="card-title">
-                <i class="fa-solid fa-chart-pie"></i>
-                Araç Tipi Dağılımı
-            </div>
-        </div>
-        <p style="font-size:12px;color:var(--text-secondary);margin-bottom:20px">
-            Kiralama sıklığına göre
-        </p>
-        <div style="display:flex;align-items:center;gap:24px">
-            <div style="position:relative;width:180px;height:180px;flex-shrink:0">
-                <canvas id="donutChart"></canvas>
-                <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center">
-                    <div style="font-size:11px;color:var(--text-secondary)">Toplam</div>
-                    <div style="font-size:20px;font-weight:700;color:var(--text-primary)">
-                        @ViewBag.ToplamFilo
-                    </div>
-                </div>
-            </div>
-            <div class="donut-legend" id="donutLegend"></div>
-        </div>
-    </div>
-
-    <!-- Aylık Kiralama Trendi (Bar) -->
-    <div class="card">
-        <div class="card-header">
-            <div class="card-title">
-                <i class="fa-solid fa-chart-bar"></i>
-                Aylık Kiralama Trendi
-            </div>
-        </div>
-        <p style="font-size:12px;color:var(--text-secondary);margin-bottom:20px">
-            Son 6 aylık kiralama sayısı
-        </p>
-        <canvas id="barChart" height="160"></canvas>
-    </div>
-
-</div>
-
-<!-- Son İşlemler Tablosu -->
-<div class="card" style="margin-top:20px">
-    <div class="card-header">
-        <div class="card-title">
-            <i class="fa-solid fa-receipt"></i>
-            Son Kiralamalar
-        </div>
-        <a asp-controller="Rezervasyon" asp-action="Listele"
-           style="font-size:13px;color:#3b82f6;text-decoration:none">
-            Tümünü Gör
-        </a>
-    </div>
-
-    <div class="table-wrapper">
-        <table>
-            <thead>
-                <tr>
-                    <th>KİMLİK</th>
-                    <th>MÜŞTERİ</th>
-                    <th>ARAÇ</th>
-                    <th>TARİH</th>
-                    <th>DURUM</th>
-                    <th>TUTAR</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var item in kiralamalars.Take(5))
-                {
-                    <tr>
-                        <td style="color:var(--text-secondary)">#@item.Id</td>
-                        <td>
-                            <div class="user-cell">
-                                <div class="user-cell-avatar">
-                                    @item.MusteriFk?.Ad?[0]@item.MusteriFk?.Soyad?[0]
-                                </div>
-                                <span>@item.MusteriFk?.Ad @item.MusteriFk?.Soyad</span>
-                            </div>
-                        </td>
-                        <td>@item.ArabaFk?.Marka @item.ArabaFk?.Model</td>
-                        <td>@item.KiralamaTarihi?.ToString("dd.MM.yyyy")</td>
-                        <td>
-                            @{
-                                var durumClass = item.Durum switch
-                                {
-                                    "Aktif"         => "status-active",
-                                    "Onay Bekliyor" => "status-pending",
-                                    "Tamamlandi"    => "status-completed",
-                                    "İptal Edildi"  => "status-cancelled",
-                                    _               => ""
-                                };
-                            }
-                            <span class="status-badge @durumClass">@item.Durum</span>
-                        </td>
-                        <td>₺@item.ToplamTutar.ToString("N0")</td>
-                    </tr>
-                }
-                @if (!kiralamalars.Any())
-                {
-                    <tr>
-                        <td colspan="6" style="text-align:center;color:var(--text-secondary);padding:32px">
-                            Kayıt bulunamadı.
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-</div>
 
 @section Styles {
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
-/* Stat kartları */
-.rapor-stat-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
-    margin-bottom: 20px;
-}
-.rapor-stat-kart {
-    border-radius: 12px; padding: 20px 22px;
-    position: relative; overflow: hidden;
-    min-height: 120px;
-}
-.rapor-mavi    { background: linear-gradient(135deg, #1d4ed8, #2563eb); }
-.rapor-yesil   { background: linear-gradient(135deg, #047857, #059669); }
-.rapor-turuncu { background: linear-gradient(135deg, #b45309, #d97706); }
-.rapor-mor     { background: linear-gradient(135deg, #6d28d9, #7c3aed); }
+    :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --border: #334155;
+        --border-hover: #475569;
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+        --primary: #3b82f6;
+        --primary-soft: rgba(59, 130, 246, 0.1);
+        --success: #10b981;
+        --success-soft: rgba(16, 185, 129, 0.1);
+        --warning: #f59e0b;
+        --warning-soft: rgba(245, 158, 11, 0.1);
+        --danger: #ef4444;
+        --danger-soft: rgba(239, 68, 68, 0.1);
+        --purple: #8b5cf6;
+        --radius: 12px;
+    }
 
-.rapor-stat-label {
-    font-size: 13px; font-weight: 500;
-    color: rgba(255,255,255,0.8);
-}
-.rapor-stat-deger {
-    font-size: 30px; font-weight: 700;
-    color: #fff; margin: 8px 0 6px;
-    line-height: 1;
-}
-.rapor-stat-alt {
-    font-size: 12px; color: rgba(255,255,255,0.7);
-    display: flex; align-items: center; gap: 5px;
-}
-.rapor-stat-icon {
-    position: absolute; right: 16px; top: 16px;
-    font-size: 28px; color: rgba(255,255,255,0.2);
-}
+    .report-wrapper { display: flex; flex-direction: column; gap: 24px; padding: 10px 0; }
 
-/* Grafik grid */
-.rapor-grafik-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-    margin-bottom: 0;
-}
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    
+    .kpi-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px;
+        display: flex; align-items: center; justify-content: space-between;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(0,0,0,0.1); border-color: var(--border-hover); }
+    
+    .kpi-info { display: flex; flex-direction: column; gap: 4px; }
+    .kpi-label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .kpi-value { font-size: 26px; font-weight: 700; color: var(--text-main); line-height: 1.2; }
+    .kpi-sub { font-size: 11px; color: var(--text-muted); }
 
-/* Donut legend */
-.donut-legend {
-    display: flex; flex-direction: column; gap: 10px;
-}
-.legend-item {
-    display: flex; align-items: center; gap: 8px;
-    font-size: 13px; color: var(--text-secondary);
-}
-.legend-dot {
-    width: 10px; height: 10px;
-    border-radius: 50%; flex-shrink: 0;
-}
-.legend-pct {
-    margin-left: auto;
-    font-weight: 600; color: var(--text-primary);
-}
+    .kpi-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+    .kpi-icon.blue { background: var(--primary-soft); color: var(--primary); }
+    .kpi-icon.green { background: var(--success-soft); color: var(--success); }
+    .kpi-icon.purple { background: rgba(139, 92, 246, 0.1); color: var(--purple); }
+    .kpi-icon.red { background: var(--danger-soft); color: var(--danger); }
 
-@@media (max-width: 900px) {
-    .rapor-stat-grid   { grid-template-columns: repeat(2, 1fr); }
-    .rapor-grafik-grid { grid-template-columns: 1fr; }
-}
+    .content-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .content-grid.wide { grid-template-columns: 2fr 1fr; }
+
+    .panel-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .panel-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+        display: flex; align-items: center; gap: 10px;
+    }
+    
+    .panel-title { font-size: 14px; font-weight: 600; color: var(--text-main); display: flex; align-items: center; gap: 8px; }
+    .panel-title i { color: var(--primary); }
+    
+    .panel-body { padding: 20px; flex: 1; }
+
+    .chart-wrap { position: relative; height: 240px; width: 100%; }
+
+    .donut-layout { display: flex; align-items: center; gap: 24px; height: 100%; }
+    .donut-canvas-wrap { position: relative; width: 150px; height: 150px; flex-shrink: 0; }
+    .donut-legend { display: flex; flex-direction: column; gap: 12px; flex: 1; justify-content: center; }
+    
+    .legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .legend-val { margin-left: auto; font-weight: 600; color: var(--text-main); }
+
+    .progress-list { display: flex; flex-direction: column; gap: 16px; margin-top: auto; padding-top: 20px; border-top: 1px solid var(--border); }
+    .progress-info { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 12px; }
+    .progress-label { color: var(--text-muted); font-weight: 500; }
+    .progress-count { color: var(--text-main); font-weight: 600; }
+    .progress-track { height: 6px; background: var(--border); border-radius: 10px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 10px; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+
+    .modern-table { width: 100%; border-collapse: collapse; text-align: left; }
+    .modern-table th {
+        padding: 14px 20px; font-size: 11px; font-weight: 600; text-transform: uppercase;
+        color: var(--text-muted); border-bottom: 1px solid var(--border);
+    }
+    .modern-table td { padding: 14px 20px; font-size: 13px; color: var(--text-main); border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .modern-table tbody tr:last-child td { border-bottom: none; }
+    .modern-table tbody tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .rank-badge {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 24px; height: 24px; border-radius: 6px; font-size: 11px; font-weight: 700;
+        background: var(--border); color: var(--text-muted);
+    }
+    .rank-badge.top { background: var(--primary-soft); color: var(--primary); }
+
+    .user-name { font-weight: 600; color: var(--text-main); font-size: 13px; }
+    .user-email { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .soft-badge {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600;
+    }
+    .soft-badge.danger { background: var(--danger-soft); color: var(--danger); }
+
+    /* DÜZELTME BURADA: @@media kullanılarak Razor parser hatası önlendi */
+    @@media (max-width: 900px) {
+        .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        .content-grid, .content-grid.wide { grid-template-columns: 1fr; }
+        .donut-layout { flex-direction: column; }
+    }
 </style>
 }
 
-@section Scripts {
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script>
-    // Donut chart verisi - araç tiplerine göre
-    const tipVerisi = @Html.Raw(ViewBag.TipVerisiJson ?? "{}");
-    const tipler    = Object.keys(tipVerisi);
-    const sayilar   = Object.values(tipVerisi);
-    const renkler   = ['#3b82f6','#10b981','#f59e0b','#8b5cf6','#ef4444','#06b6d4'];
-    const toplam    = sayilar.reduce((a, b) => a + b, 0);
+<div class="report-wrapper">
 
-    // Donut
-    new Chart(document.getElementById('donutChart'), {
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-info">
+                <span class="kpi-label">Toplam Gelir</span>
+                <span class="kpi-value" style="color: var(--primary);">₺@Model.ToplamGelir.ToString("N0")</span>
+                <span class="kpi-sub">tamamlanan kiralamalarda</span>
+            </div>
+            <div class="kpi-icon blue"><i class="fa-solid fa-sack-dollar"></i></div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-info">
+                <span class="kpi-label">Toplam Kiralama</span>
+                <span class="kpi-value" style="color: var(--success);">@Model.ToplamKiralama</span>
+                <span class="kpi-sub">@Model.AktifKiralama aktif · @Model.TamamlananKiralama tamamlandı</span>
+            </div>
+            <div class="kpi-icon green"><i class="fa-solid fa-calendar-days"></i></div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-info">
+                <span class="kpi-label">Toplam Araç</span>
+                <span class="kpi-value" style="color: var(--purple);">@Model.ToplamArac</span>
+                <span class="kpi-sub">@Model.MusaitArac müsait · @Model.KiradaArac kirada</span>
+            </div>
+            <div class="kpi-icon purple"><i class="fa-solid fa-car"></i></div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-info">
+                <span class="kpi-label">Toplam Ceza</span>
+                <span class="kpi-value" style="color: var(--danger);">₺@Model.ToplamCezaTutari.ToString("N0")</span>
+                <span class="kpi-sub">@Model.ToplamCezaSayisi kayıt</span>
+            </div>
+            <div class="kpi-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        </div>
+    </div>
+
+    <div class="content-grid wide">
+
+        <div class="panel-card">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <i class="fa-solid fa-chart-line"></i> Aylık Gelir (Son 6 Ay)
+                </div>
+            </div>
+            <div class="panel-body">
+                <div class="chart-wrap">
+                    <canvas id="gelirChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel-card">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <i class="fa-solid fa-chart-pie"></i> Araç Durumu
+                </div>
+            </div>
+            <div class="panel-body" style="display:flex; flex-direction:column;">
+                <div class="donut-layout">
+                    <div class="donut-canvas-wrap">
+                        <canvas id="aracChart"></canvas>
+                    </div>
+                    <div class="donut-legend">
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background: var(--success);"></div>
+                            <span>Müsait</span>
+                            <span class="legend-val">@Model.MusaitArac</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background: var(--warning);"></div>
+                            <span>Kirada</span>
+                            <span class="legend-val">@Model.KiradaArac</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background: var(--danger);"></div>
+                            <span>Bakımda</span>
+                            <span class="legend-val">@Model.BakimdaArac</span>
+                        </div>
+                    </div>
+                </div>
+
+                @{ var toplamArac = Model.ToplamArac > 0 ? Model.ToplamArac : 1; }
+                <div class="progress-list">
+                    <div>
+                        <div class="progress-info">
+                            <span class="progress-label">Müsait</span>
+                            <span class="progress-count">%@((Model.MusaitArac * 100 / toplamArac))</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width:@(Model.MusaitArac * 100 / toplamArac)%; background: var(--success);"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="progress-info">
+                            <span class="progress-label">Kirada</span>
+                            <span class="progress-count">%@((Model.KiradaArac * 100 / toplamArac))</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width:@(Model.KiradaArac * 100 / toplamArac)%; background: var(--warning);"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="progress-info">
+                            <span class="progress-label">Bakımda</span>
+                            <span class="progress-count">%@((Model.BakimdaArac * 100 / toplamArac))</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width:@(Model.BakimdaArac * 100 / toplamArac)%; background: var(--danger);"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="content-grid">
+
+        <div class="panel-card">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <i class="fa-solid fa-users"></i> Müşteri Aktivitesi
+                </div>
+            </div>
+            <div style="overflow-x:auto;">
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Müşteri</th>
+                            <th>Kiralama</th>
+                            <th>Harcama</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (int i = 0; i < Model.TopMusteriler.Count; i++)
+                        {
+                            var m = Model.TopMusteriler[i];
+                            <tr>
+                                <td>
+                                    <span class="rank-badge @(i < 3 ? "top" : "")">@(i+1)</span>
+                                </td>
+                                <td>
+                                    <div class="user-name">@m.AdSoyad</div>
+                                    <div class="user-email">@m.Eposta</div>
+                                </td>
+                                <td style="font-weight: 600;">@m.KiralamaSayisi</td>
+                                <td style="color: var(--primary); font-weight: 600;">₺@m.ToplamHarcama.ToString("N0")</td>
+                            </tr>
+                        }
+                        @if (!Model.TopMusteriler.Any())
+                        {
+                            <tr><td colspan="4" style="text-align:center; padding:30px; color:var(--text-muted);">Veri bulunamadı</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel-card">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <i class="fa-solid fa-triangle-exclamation" style="color: var(--danger);"></i> Son Ceza Kayıtları
+                </div>
+            </div>
+            <div style="overflow-x:auto;">
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>Müşteri / Araç</th>
+                            <th>Tutar</th>
+                            <th>Tarih</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in Model.SonCezalar)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="user-name">@c.KiralamaFk?.MusteriFk?.Ad @c.KiralamaFk?.MusteriFk?.Soyad</div>
+                                    <div class="user-email">@c.KiralamaFk?.ArabaFk?.Marka @c.KiralamaFk?.ArabaFk?.Model</div>
+                                </td>
+                                <td>
+                                    <span class="soft-badge danger">
+                                        <i class="fa-solid fa-triangle-exclamation" style="font-size:10px;"></i>
+                                        ₺@c.CezaTutari?.ToString("N0")
+                                    </span>
+                                </td>
+                                <td style="color: var(--text-muted); font-size: 12px;">
+                                    @c.OlusturmaTarihi?.ToString("dd.MM.yy")
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.SonCezalar.Any())
+                        {
+                            <tr><td colspan="3" style="text-align:center; padding:30px; color:var(--text-muted);">Ceza kaydı bulunamadı</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const aylar    = [@Html.Raw(aylar)];
+    const gelirler = [@Html.Raw(gelirler)];
+    const adetler  = [@Html.Raw(adetler)];
+
+    new Chart(document.getElementById('gelirChart'), {
+        type: 'line',
+        data: {
+            labels: aylar,
+            datasets: [
+                {
+                    label: 'Gelir (₺)',
+                    data: gelirler,
+                    borderColor: '#3b82f6',
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#3b82f6',
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    fill: true,
+                    tension: 0.4,
+                    yAxisID: 'y'
+                },
+                {
+                    label: 'Kiralama Adedi',
+                    data: adetler,
+                    borderColor: '#8b5cf6',
+                    backgroundColor: 'transparent',
+                    borderWidth: 2,
+                    borderDash: [4,4],
+                    pointBackgroundColor: '#8b5cf6',
+                    pointRadius: 3,
+                    fill: false,
+                    tension: 0.4,
+                    yAxisID: 'y2'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: {
+                    labels: { color: '#94a3b8', font: { size: 12 }, boxWidth: 12 }
+                },
+                tooltip: {
+                    backgroundColor: '#1e293b',
+                    borderColor: '#334155',
+                    borderWidth: 1,
+                    titleColor: '#f8fafc',
+                    bodyColor: '#94a3b8',
+                    padding: 12
+                }
+            },
+            scales: {
+                x: {
+                    grid:  { color: '#334155', tickColor: 'transparent' },
+                    ticks: { color: '#94a3b8', font: { size: 11 } },
+                    border: { display: false }
+                },
+                y: {
+                    position: 'left',
+                    grid:  { color: '#334155', tickColor: 'transparent' },
+                    ticks: {
+                        color: '#94a3b8', font: { size: 11 },
+                        callback: v => '₺' + v.toLocaleString('tr-TR')
+                    },
+                    border: { display: false }
+                },
+                y2: {
+                    position: 'right',
+                    grid: { drawOnChartArea: false },
+                    ticks: { color: '#94a3b8', font: { size: 11 } },
+                    border: { display: false }
+                }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('aracChart'), {
         type: 'doughnut',
         data: {
-            labels: tipler,
+            labels: ['Müsait', 'Kirada', 'Bakımda'],
             datasets: [{
-                data: sayilar,
-                backgroundColor: renkler,
-                borderWidth: 0,
+                data: [@Model.MusaitArac, @Model.KiradaArac, @Model.BakimdaArac],
+                backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
+                borderColor: '#1e293b',
+                borderWidth: 2,
                 hoverOffset: 4
             }]
         },
         options: {
-            cutout: '70%',
-            plugins: { legend: { display: false } }
-        }
-    });
-
-    // Legend
-    const legend = document.getElementById('donutLegend');
-    tipler.forEach((tip, i) => {
-        const pct = toplam > 0 ? Math.round((sayilar[i] / toplam) * 100) : 0;
-        legend.innerHTML += `
-            <div class="legend-item">
-                <div class="legend-dot" style="background:${renkler[i]}"></div>
-                <span>${tip}</span>
-                <span class="legend-pct">${pct}%</span>
-            </div>`;
-    });
-
-    // Bar chart - aylık kiralama
-    const aylar   = @Html.Raw(ViewBag.AylarJson ?? "[]");
-    const sayilar2 = @Html.Raw(ViewBag.AySayilariJson ?? "[]");
-
-    new Chart(document.getElementById('barChart'), {
-        type: 'bar',
-        data: {
-            labels: aylar,
-            datasets: [{
-                data: sayilar2,
-                backgroundColor: 'rgba(59,130,246,0.7)',
-                borderRadius: 6,
-                borderSkipped: false
-            }]
-        },
-        options: {
-            plugins: { legend: { display: false } },
-            scales: {
-                x: {
-                    grid: { color: 'rgba(255,255,255,0.05)' },
-                    ticks: { color: '#8892a4', font: { size: 11 } }
-                },
-                y: {
-                    grid: { color: 'rgba(255,255,255,0.05)' },
-                    ticks: { color: '#8892a4', font: { size: 11 } }
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '72%',
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#1e293b',
+                    borderColor: '#334155',
+                    borderWidth: 1,
+                    titleColor: '#f8fafc',
+                    bodyColor: '#94a3b8',
+                    padding: 12
                 }
             }
         }

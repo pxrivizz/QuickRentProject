@@ -37,14 +37,14 @@
             <div class="customer-user">
                 <div class="customer-user-avatar">
                     @{
-                        var ad = Context.Session.GetString("KullaniciAd") ?? "A";
-                        var soyad = Context.Session.GetString("KullaniciSoyad") ?? "M";
+                        var ad = Context.Session.GetString("KullaniciAd");
+                        var soyad = Context.Session.GetString("KullaniciSoyad");
                     }
                     @ad[0]@soyad[0]
                 </div>
                 <div class="customer-user-info">
                     <span class="customer-user-name">@Context.Session.GetString("KullaniciAd") @Context.Session.GetString("KullaniciSoyad")</span>
-                    <span class="customer-user-role">Müşteri</span>
+                    <span class="customer-user-role">@Context.Session.GetString("KullaniciRol")</span>
                 </div>
             </div>
         </div>

@@ -1,0 +1,329 @@
+﻿@model QuickRentProject.Models.Entities.Kullanicilar
+
+@{
+    if (Context.Session.GetString("KullaniciRol") == "Admin")
+    {
+        Layout = "_AdminLayout";
+    }
+    else
+    {
+         Layout = "_CalisanLayout";
+
+    }
+
+    ViewData["Title"] = "Müşteri Düzenle";
+}
+
+<div class="edit-wrapper">
+
+    <!-- Başlık -->
+    <div class="edit-header">
+        <div class="edit-header-left">
+            <div class="edit-avatar">
+                @Model.Ad[0]@Model.Soyad[0]
+            </div>
+            <div>
+                <h1 class="edit-baslik">@Model.Ad @Model.Soyad</h1>
+                <p class="edit-alt">@Model.Eposta</p>
+            </div>
+        </div>
+        <a asp-action="Listele" asp-controller="Musteri" class="btn-geri">
+            <i class="fa-solid fa-chevron-left"></i>
+            Geri Dön
+        </a>
+    </div>
+
+    <!-- Form -->
+    <form asp-action="Edit" asp-controller="Musteri"
+          asp-route-id="@Model.Id" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="OlusturmaTarihi" />
+        <input type="hidden" asp-for="SonGirisTarihi" />
+
+        <div class="edit-grid">
+
+            <!-- Sol: Kişisel Bilgiler -->
+            <div class="edit-card">
+                <div class="edit-card-header">
+                    <i class="fa-solid fa-user"></i>
+                    Kişisel Bilgiler
+                </div>
+                <div class="edit-card-body">
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label asp-for="Ad">Ad</label>
+                            <input asp-for="Ad" class="edit-input" placeholder="Ad" />
+                            <span asp-validation-for="Ad" class="field-error"></span>
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="Soyad">Soyad</label>
+                            <input asp-for="Soyad" class="edit-input" placeholder="Soyad" />
+                            <span asp-validation-for="Soyad" class="field-error"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Eposta">E-posta</label>
+                        <div class="edit-input-wrap">
+                            <i class="fa-solid fa-envelope edit-input-icon"></i>
+                            <input asp-for="Eposta" type="email" class="edit-input has-icon"
+                                   placeholder="ornek@email.com" />
+                        </div>
+                        <span asp-validation-for="Eposta" class="field-error"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Telefon">Telefon</label>
+                        <div class="edit-input-wrap">
+                            <i class="fa-solid fa-phone edit-input-icon"></i>
+                            <input asp-for="Telefon" type="tel" class="edit-input has-icon"
+                                   placeholder="+90 5xx xxx xx xx" />
+                        </div>
+                        <span asp-validation-for="Telefon" class="field-error"></span>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Sağ: Hesap Ayarları -->
+            <div>
+
+                <div class="edit-card" style="margin-bottom:16px">
+                    <div class="edit-card-header">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        Hesap Ayarları
+                    </div>
+                    <div class="edit-card-body">
+
+                        <div class="form-group">
+                            <label asp-for="Rol">Rol</label>
+                            <select asp-for="Rol" class="edit-select">
+                                <option value="Musteri">Müşteri</option>
+                                <option value="Calisan">Çalışan</option>
+                                <option value="Admin">Admin</option>
+                            </select>
+                            <span asp-validation-for="Rol" class="field-error"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="Sifre">Şifre</label>
+                            <div class="edit-input-wrap">
+                                <i class="fa-solid fa-lock edit-input-icon"></i>
+                                <input asp-for="Sifre" type="password"
+                                       class="edit-input has-icon"
+                                       placeholder="Değiştirmek için yeni şifre girin" />
+                            </div>
+                            <span asp-validation-for="Sifre" class="field-error"></span>
+                        </div>
+
+                        <!-- Aktif / Pasif toggle -->
+                        <div class="toggle-row">
+                            <div>
+                                <div class="toggle-label">Hesap Aktif</div>
+                                <div class="toggle-sub">Pasif hesaplar sisteme giriş yapamaz</div>
+                            </div>
+                            <label class="sw">
+                                <input type="checkbox" name="IsActive" value="true"
+                                 @(Model.IsActive == true ? "checked" : "") />
+                                <span class="sw-track"></span>
+                            </label>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Meta verileri -->
+                <div class="edit-card">
+                    <div class="edit-card-header">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        Sistem Bilgileri
+                    </div>
+                    <div class="edit-card-body">
+                        <div class="meta-row">
+                            <span class="meta-label">Kayıt Tarihi</span>
+                            <span class="meta-val">
+                                @Model.OlusturmaTarihi?.ToString("dd.MM.yyyy HH:mm")
+                            </span>
+                        </div>
+                        <div class="meta-row">
+                            <span class="meta-label">Son Giriş</span>
+                            <span class="meta-val">
+                                @(Model.SonGirisTarihi?.ToString("dd.MM.yyyy HH:mm") ?? "—")
+                            </span>
+                        </div>
+                        <div class="meta-row">
+                            <span class="meta-label">Toplam Kiralama</span>
+                            <span class="meta-val">
+                                @Model.KiralamalarMusteris.Count
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Butonlar -->
+        <div class="edit-actions">
+            <a asp-action="Listele" asp-controller="Musteri" class="btn-iptal">
+                İptal
+            </a>
+            <button type="submit" class="btn-kaydet">
+                <i class="fa-solid fa-floppy-disk"></i>
+                Değişiklikleri Kaydet
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+@section Styles {
+<style>
+.edit-wrapper { max-width: 900px; margin: 0 auto; }
+
+/* Header */
+.edit-header {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+}
+.edit-header-left { display: flex; align-items: center; gap: 16px; }
+.edit-avatar {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: rgba(59,130,246,0.15);
+    border: 2px solid rgba(59,130,246,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 700;
+    color: #3b82f6; flex-shrink: 0;
+}
+.edit-baslik { font-size: 20px; font-weight: 700; color: #e8eaf0; line-height: 1.2; }
+.edit-alt    { font-size: 13px; color: #8892a4; margin-top: 2px; }
+.btn-geri {
+    display: flex; align-items: center; gap: 6px;
+    padding: 8px 16px;
+    background: #1e2535; border: 1px solid #1e2d45;
+    border-radius: 8px; color: #8892a4;
+    font-size: 13px; text-decoration: none;
+    transition: color .15s;
+}
+.btn-geri:hover { color: #e8eaf0; }
+
+/* Grid */
+.edit-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+/* Card */
+.edit-card {
+    background: #161d2e;
+    border: 1px solid #1e2d45;
+    border-radius: 12px;
+    overflow: hidden;
+}
+.edit-card-header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 14px 20px;
+    border-bottom: 1px solid #1e2d45;
+    background: #1a2236;
+    font-size: 13px; font-weight: 600;
+    color: #e8eaf0;
+}
+.edit-card-header i { color: #3b82f6; }
+.edit-card-body { padding: 20px; }
+
+/* Form */
+.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-group { margin-bottom: 16px; }
+.form-group label {
+    display: block; font-size: 12px;
+    font-weight: 500; color: #8892a4; margin-bottom: 7px;
+}
+.edit-input-wrap { position: relative; }
+.edit-input-icon {
+    position: absolute; left: 12px; top: 50%;
+    transform: translateY(-50%);
+    color: #8892a4; font-size: 13px;
+}
+.edit-input, .edit-select {
+    width: 100%; background: #0d1117;
+    border: 1px solid #1e2d45; border-radius: 8px;
+    color: #e8eaf0; font-size: 13px; padding: 10px 12px;
+    outline: none; transition: border-color .2s; font-family: inherit;
+}
+.edit-input.has-icon { padding-left: 36px; }
+.edit-input:focus, .edit-select:focus { border-color: #3b82f6; }
+.edit-input::placeholder { color: #4a5568; }
+.edit-select { cursor: pointer; }
+.field-error { display: block; font-size: 11px; color: #f87171; margin-top: 4px; }
+
+/* Toggle */
+.toggle-row {
+    display: flex; align-items: center;
+    justify-content: space-between; gap: 12px;
+    background: #0d1117; border: 1px solid #1e2d45;
+    border-radius: 8px; padding: 14px 16px;
+}
+.toggle-label { font-size: 13px; font-weight: 600; color: #e8eaf0; }
+.toggle-sub   { font-size: 11px; color: #8892a4; margin-top: 2px; }
+.sw { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
+.sw input { opacity: 0; width: 0; height: 0; }
+.sw-track {
+    position: absolute; inset: 0;
+    background: #2a3550; border-radius: 99px;
+    transition: background .2s; cursor: pointer;
+}
+.sw-track::before {
+    content: ''; position: absolute;
+    width: 16px; height: 16px;
+    top: 4px; left: 4px;
+    background: #fff; border-radius: 50%;
+    transition: transform .2s;
+}
+.sw input:checked ~ .sw-track { background: #3b82f6; }
+.sw input:checked ~ .sw-track::before { transform: translateX(20px); }
+
+/* Meta */
+.meta-row {
+    display: flex; justify-content: space-between;
+    align-items: center; padding: 8px 0;
+    border-bottom: 1px solid #1e2d45; font-size: 12px;
+}
+.meta-row:last-child { border-bottom: none; }
+.meta-label { color: #8892a4; }
+.meta-val   { color: #e8eaf0; font-weight: 500; }
+
+/* Actions */
+.edit-actions {
+    display: flex; justify-content: flex-end;
+    gap: 12px; padding-top: 4px;
+}
+.btn-iptal {
+    padding: 10px 22px;
+    background: #1e2535; border: 1px solid #1e2d45;
+    border-radius: 8px; color: #8892a4;
+    font-size: 13px; text-decoration: none;
+    transition: color .15s;
+}
+.btn-iptal:hover { color: #e8eaf0; }
+.btn-kaydet {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 24px; background: #059669;
+    color: #fff; border: none; border-radius: 8px;
+    font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: opacity .15s;
+}
+.btn-kaydet:hover { opacity: .88; }
+
+@@media (max-width: 700px) {
+    .edit-grid   { grid-template-columns: 1fr; }
+    .form-row-2  { grid-template-columns: 1fr; }
+}
+</style>
+}

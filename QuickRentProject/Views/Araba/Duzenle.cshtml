@@ -3,7 +3,11 @@
 @{
     var editMi = Model.gelenAraba.Id > 0;
     string actionismi;
-    Layout = "_CalisanLayout";
+    if (Context.Session.GetString("KullaniciRol") == "Admin")
+        Layout = "_AdminLayout";
+    else
+        Layout = "_CalisanLayout";
+
 
     if (editMi)
     {
@@ -109,9 +113,8 @@
                 </div>
             </div>
 
-            <!-- Yıl & Fiyat & Durum & Tip & Kilometre -->
-            <div class="form-row-5">
-                <div class="form-group">
+                <div class="form-row-3">
+                    <div class="form-group">
                         <label asp-for="gelenAraba.Yil">Yıl</label>
                         <select asp-for="gelenAraba.Yil" class="form-select">
                             @for (int tarih = DateTime.Now.Year; tarih >= 2000; tarih--)
@@ -119,48 +122,53 @@
                                 <option value="@tarih-01-01">@tarih</option>
                             }
                         </select>
-                        <span asp-validation-for="gelenAraba.Yil" class="field-error"></span>
                     </div>
-                <div class="form-group">
-                    <label asp-for="gelenAraba.GunlukFiyat">Günlük Fiyat (₺)</label>
-                    <div class="input-prefix-wrap">
-                        <span class="input-prefix">₺</span>
-                        <input asp-for="gelenAraba.GunlukFiyat" type="number" step="0.01"
-                               class="form-input input-with-prefix" placeholder="0.00" />
+                    <div class="form-group">
+                        <label asp-for="gelenAraba.GunlukFiyat">Günlük Fiyat (₺)</label>
+                        <div class="input-prefix-wrap">
+                            <span class="input-prefix">₺</span>
+                            <input asp-for="gelenAraba.GunlukFiyat" type="number" step="0.01"
+                                   class="form-input input-with-prefix" placeholder="0.00" />
+                        </div>
                     </div>
-                    <span asp-validation-for="gelenAraba.GunlukFiyat" class="field-error"></span>
+                    <div class="form-group">
+                        <label asp-for="gelenAraba.Durum">Durum</label>
+                        <select asp-for="gelenAraba.Durum" class="form-select">
+                            <option value="Müsait">Müsait</option>
+                            <option value="Kirada">Kirada</option>
+                            <option value="Bakımda">Bakımda</option>
+                        </select>
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label asp-for="gelenAraba.Durum">Durum</label>
-                    <select asp-for="gelenAraba.Durum" class="form-select">
-                        <option value="Müsait">Müsait</option>
-                        <option value="Kirada">Kirada</option>
-                        <option value="Bakımda">Bakımda</option>
-                    </select>
-                    <span asp-validation-for="gelenAraba.Durum" class="field-error"></span>
-                </div>
-                <div class="form-group">
-                    <label asp-for="gelenAraba.Tip">Araç Tipi</label>
-                    <select asp-for="gelenAraba.Tip" class="form-select">
-                        <option value="Sedan">Sedan</option>
-                        <option value="SUV">SUV</option>
-                        <option value="Lüks">Lüks</option>
-                        <option value="Spor">Spor</option>
-                        <option value="Hibrit">Hibrit</option>
-                        <option value="Elektrik">Elektrik</option>
-                        <option value="Diğer">Diğer</option>
-                    </select>
-                    <span asp-validation-for="gelenAraba.Tip" class="field-error"></span>
-                </div>
-                <div class="form-group">
-                    <label asp-for="gelenAraba.Kilometre">Kilometre</label>
-                    <input asp-for="gelenAraba.Kilometre" type="number"
-                           class="form-input" placeholder="0" />
-                    <span asp-validation-for="gelenAraba.Kilometre" class="field-error"></span>
-                </div>
-            </div>
 
-            <!-- Araç Açıklaması -->
+                <!-- Tip & Vites & Kilometre -->
+                <div class="form-row-3">
+                    <div class="form-group">
+                        <label asp-for="gelenAraba.Tip">Araç Tipi</label>
+                        <select asp-for="gelenAraba.Tip" class="form-select">
+                            <option value="Sedan">Sedan</option>
+                            <option value="SUV">SUV</option>
+                            <option value="Lüks">Lüks</option>
+                            <option value="Spor">Spor</option>
+                            <option value="Hibrit">Hibrit</option>
+                            <option value="Elektrik">Elektrik</option>
+                            <option value="Diğer">Diğer</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="gelenAraba.VitesTuru">Vites Tipi</label>
+                        <select asp-for="gelenAraba.VitesTuru" class="form-select">
+                            <option value="Manuel">Manuel</option>
+                            <option value="Otomatik">Otomatik</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="gelenAraba.Kilometre">Kilometre</label>
+                        <input asp-for="gelenAraba.Kilometre" type="number"
+                               class="form-input" placeholder="0" />
+                    </div>
+                </div>
+
             <div class="form-group">
                 <label asp-for="gelenAraba.Aciklama">Araç Açıklaması</label>
                 <textarea asp-for="gelenAraba.Aciklama" class="form-textarea" rows="4"
@@ -168,7 +176,7 @@
                 <span asp-validation-for="gelenAraba.Aciklama" class="field-error"></span>
             </div>
 
-            <!-- Butonlar -->
+
             <div class="form-actions">
                 <a asp-action="Anasayfa" asp-controller="Araba" class="btn-cancel">İptal</a>
                 <button type="submit" class="btn-save">
@@ -324,3 +332,5 @@
     }
 </script>
 }
+
+

@@ -1,0 +1,353 @@
+﻿@model QuickRentProject.Models.ViewModels.AnasayfaViewModel
+
+@{
+    if (Context.Session.GetString("KullaniciRol") == "Admin")
+        Layout = "_AdminLayout";
+    else
+        Layout = "_CalisanLayout";
+
+    ViewData["Title"] = "Filo Durum Paneli";
+}
+
+@section Styles {
+<style>
+    :root {
+        --bg: #080e1a;
+        --surface: #0c1422;
+        --border: #152030;
+        --border-hover: #1c2d42;
+        --text-main: #dde6f0;
+        --text-muted: #7a94ad;
+        
+        --primary: #2b8cee;
+        --primary-soft: rgba(43, 140, 238, 0.1);
+        --success: #0bda5b;
+        --success-soft: rgba(11, 218, 91, 0.1);
+        --warning: #fbbf24;
+        --warning-soft: rgba(251, 191, 36, 0.1);
+        --danger: #ef4444;
+        --danger-soft: rgba(239, 68, 68, 0.1);
+        
+        --radius: 10px;
+    }
+
+    .dashboard-wrapper { display: flex; flex-direction: column; gap: 24px; padding: 10px 0; }
+
+    /* ── KPI KARTLARI ───────────────────────── */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .kpi-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px;
+        display: flex; align-items: center; justify-content: space-between;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(0,0,0,0.15); border-color: var(--border-hover); }
+    
+    .kpi-info { display: flex; flex-direction: column; gap: 6px; }
+    .kpi-label { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+    .kpi-value { font-size: 28px; font-weight: 700; color: var(--text-main); line-height: 1; }
+    
+    .kpi-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; border: 1px solid transparent; }
+    .kpi-icon.blue { background: var(--primary-soft); color: var(--primary); border-color: rgba(43, 140, 238, 0.15); }
+    .kpi-icon.green { background: var(--success-soft); color: var(--success); border-color: rgba(11, 218, 91, 0.15); }
+    .kpi-icon.amber { background: var(--warning-soft); color: var(--warning); border-color: rgba(251, 191, 36, 0.15); }
+    .kpi-icon.red { background: var(--danger-soft); color: var(--danger); border-color: rgba(239, 68, 68, 0.15); }
+
+    /* ── ANA İÇERİK GRID ────────────────────────────── */
+    .content-grid { display: grid; grid-template-columns: 1fr 300px; gap: 20px; align-items: start; }
+
+    /* ── KART STANDARTLARI ───────────────────────────── */
+    .panel-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+    }
+    .panel-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+        display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+        background: var(--bg);
+    }
+    .panel-title { font-size: 15px; font-weight: 600; color: var(--text-main); display: flex; align-items: center; gap: 8px; }
+    .panel-title i { color: var(--primary); }
+
+    /* ── ARAÇ ÇUBUĞU ───────────────────────── */
+    .toolbar-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .modern-select {
+        appearance: none; background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%237a94ad'/%3E%3C/svg%3E") no-repeat right 12px center;
+        border: 1px solid var(--border); border-radius: 8px; color: var(--text-main);
+        font-size: 13px; padding: 8px 32px 8px 12px; outline: none; cursor: pointer; transition: border 0.2s;
+    }
+    .modern-input {
+        background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text-main);
+        font-size: 13px; padding: 8px 12px; outline: none; width: 200px; transition: border 0.2s;
+    }
+    .modern-select:focus, .modern-input:focus { border-color: var(--primary); }
+    .modern-input::placeholder { color: var(--text-muted); }
+    
+    .btn-icon { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text-muted); width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s; }
+    .btn-icon:hover { color: var(--text-main); border-color: var(--border-hover); }
+    
+    .btn-primary { background: var(--primary); color: #fff; border: none; border-radius: 8px; padding: 8px 16px; font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; text-decoration: none; transition: 0.2s; }
+    .btn-primary:hover { background: #1f73c9; }
+
+    /* ── TABLO ─────────────────────── */
+    .table-responsive { overflow-x: auto; width: 100%; }
+    .modern-table { width: 100%; border-collapse: collapse; text-align: left; }
+    .modern-table th {
+        padding: 14px 20px; font-size: 11px; font-weight: 600; text-transform: uppercase;
+        color: var(--text-muted); border-bottom: 1px solid var(--border); background: var(--bg);
+    }
+    .modern-table td { padding: 14px 20px; font-size: 14px; color: var(--text-main); border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .modern-table tbody tr:last-child td { border-bottom: none; }
+
+    .car-row { cursor: pointer; transition: background 0.2s; border-left: 2px solid transparent; }
+    .car-row:hover { background: var(--primary-soft); }
+    .selected-row { background: var(--primary-soft) !important; border-left: 2px solid var(--primary) !important; }
+
+    .plaka-text { font-weight: 600; letter-spacing: 0.5px; }
+    .model-text { color: var(--text-muted); font-size: 13px; }
+
+    .badge { padding: 4px 10px; border-radius: 6px; font-size: 10px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; }
+    .badge.b-musait { background: var(--success-soft); color: var(--success); border: 1px solid rgba(11, 218, 91, 0.2); }
+    .badge.b-musait::before { background: var(--success); }
+    .badge.b-kirada { background: var(--warning-soft); color: var(--warning); border: 1px solid rgba(251, 191, 36, 0.2); }
+    .badge.b-kirada::before { background: var(--warning); }
+    .badge.b-bakim { background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.2); }
+    .badge.b-bakim::before { background: var(--danger); }
+
+    .row-actions { display: flex; gap: 6px; }
+    .action-btn { width: 32px; height: 32px; border-radius: 6px; border: 1px solid transparent; background: transparent; color: var(--text-muted); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s; text-decoration: none; font-size: 14px; }
+    .action-btn:hover { background: var(--border-hover); color: var(--primary); border-color: var(--border-hover); }
+    .action-btn.del:hover { color: var(--danger); border-color: rgba(239, 68, 68, 0.2); background: var(--danger-soft); }
+
+    /* ── HIZLI İŞLEMLER ────────────────────── */
+    .sidebar-body { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .selection-hint { font-size: 13px; color: var(--primary); padding-bottom: 8px; border-bottom: 1px solid var(--border); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+    
+    .sidebar-label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; margin-top: 8px; }
+    
+    .quick-btn {
+        display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 8px;
+        font-size: 13px; font-weight: 500; color: var(--text-main); text-decoration: none;
+        background: var(--bg); border: 1px solid var(--border); cursor: pointer; transition: 0.2s; width: 100%; text-align: left;
+    }
+    .quick-btn i { color: var(--text-muted); width: 16px; text-align: center; }
+    .quick-btn:hover:not(.disabled) { border-color: var(--border-hover); background: var(--border-hover); }
+    
+    .quick-btn.btn-iade:hover:not(.disabled) { border-color: rgba(11, 218, 91, 0.3); color: var(--success); background: var(--success-soft); }
+    .quick-btn.btn-iade:hover:not(.disabled) i { color: var(--success); }
+
+    .quick-btn.disabled { opacity: 0.4; pointer-events: none; filter: grayscale(1); border-color: transparent; }
+
+    .modern-alert { display: flex; align-items: center; gap: 10px; padding: 12px 20px; background: var(--success-soft); color: var(--success); font-size: 13px; border-bottom: 1px solid rgba(11, 218, 91, 0.2); }
+
+    @@media (max-width: 900px) {
+        .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        .content-grid { grid-template-columns: 1fr; }
+    }
+</style>
+}
+
+<div class="dashboard-wrapper">
+
+    <!-- KPI -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-info">
+                <span class="kpi-label">TOPLAM FİLO</span>
+                <span class="kpi-value">@Model.arabalars.Count()</span>
+            </div>
+            <div class="kpi-icon blue"><i class="fa-solid fa-car"></i></div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-info">
+                <span class="kpi-label">MÜSAİT</span>
+                <span class="kpi-value" style="color: var(--success);">@Model.arabalars.Count(p => p.Durum == "Müsait")</span>
+            </div>
+            <div class="kpi-icon green"><i class="fa-solid fa-circle-check"></i></div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-info">
+                <span class="kpi-label">KİRADA</span>
+                <span class="kpi-value" style="color: var(--warning);">@Model.arabalars.Count(p => p.Durum == "Kirada")</span>
+            </div>
+            <div class="kpi-icon amber"><i class="fa-solid fa-key"></i></div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-info">
+                <span class="kpi-label">BAKIMDA</span>
+                <span class="kpi-value" style="color: var(--danger);">@Model.arabalars.Count(p => p.Durum == "Bakımda")</span>
+            </div>
+            <div class="kpi-icon red"><i class="fa-solid fa-wrench"></i></div>
+        </div>
+    </div>
+
+    <div class="content-grid">
+
+        <div class="panel-card">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <i class="fa-solid fa-table-list"></i> Araç Durumu
+                </div>
+                <div class="toolbar-group">
+                    <form method="get" asp-action="Anasayfa" asp-controller="Calisan" style="display:flex; gap:8px; align-items:center;">
+                        <select name="durum" class="modern-select" onchange="this.form.submit()">
+                            <option value="">Tüm Durumlar</option>
+                            <option value="Müsait"  selected="@(ViewBag.Durum == "Müsait")">Müsait</option>
+                            <option value="Kirada"  selected="@(ViewBag.Durum == "Kirada")">Kirada</option>
+                            <option value="Bakımda" selected="@(ViewBag.Durum == "Bakımda")">Bakımda</option>
+                        </select>
+                        <input name="arama" value="@ViewBag.Arama" placeholder="Plaka veya marka ara..." class="modern-input" />
+                        <button type="submit" class="btn-icon">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </button>
+                    </form>
+                    
+                    @if (Context.Session.GetString("KullaniciRol") == "Admin" || Context.Session.GetString("KullaniciRol") == "Calisan")
+                    {
+                        <a asp-action="Duzenle" asp-controller="Araba" class="btn-primary">
+                            <i class="fa-solid fa-plus"></i> Yeni Araç
+                        </a>
+                    }
+                </div>
+            </div>
+
+            @if (TempData["Basari"] != null)
+            {
+                <div class="modern-alert">
+                    <i class="fa-solid fa-circle-check"></i>
+                    @TempData["Basari"]
+                </div>
+            }
+
+            <div class="table-responsive">
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>Plaka</th>
+                            <th>Marka / Model</th>
+                            <th>Durum</th>
+                            <th>Kilometre</th>
+                            <th>Günlük Fiyat</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var arac in Model.arabalars)
+                        {
+                            var aktifKiralama = arac.Kiralamalars?.FirstOrDefault(k => k.Durum.Trim() == "Aktif");
+                            var stClass = arac.Durum switch {
+                                "Müsait"  => "b-musait",
+                                "Kirada"  => "b-kirada",
+                                "Bakımda" => "b-bakim",
+                                _         => ""
+                            };
+                            <tr class="car-row" 
+                                data-id="@arac.Id" 
+                                data-durum="@arac.Durum" 
+                                onclick="selectCar(this, @arac.Id, '@arac.Durum', '@(aktifKiralama?.Id)')">
+                                <td><span class="plaka-text">@arac.Plaka</span></td>
+                                <td><span class="model-text">@arac.Marka @arac.Model</span></td>
+                                <td><span class="badge @stClass">@arac.Durum</span></td>
+                                <td style="color: var(--text-muted);">@arac.Kilometre.ToString("N0") km</td>
+                                <td>₺@arac.GunlukFiyat.ToString("N2")</td>
+                                <td onclick="event.stopPropagation()">
+                                    <div class="row-actions">
+                                        <a asp-action="Duzenle" asp-controller="Araba" asp-route-id="@arac.Id" class="action-btn" title="Düzenle">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </a>
+                                        <form asp-action="AraciSil" asp-controller="Araba" asp-route-id="@arac.Id" method="post" onsubmit="return confirm('@arac.Marka @arac.Model silinecek. Emin misiniz?')">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="action-btn del" title="Sil">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Hızlı İşlemler Paneli -->
+        <div class="panel-card">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <i class="fa-solid fa-bolt"></i> Hızlı İşlemler
+                </div>
+            </div>
+            <div class="sidebar-body">
+
+                <div id="selection-hint" class="selection-hint">
+                    <i class="fa-solid fa-arrow-pointer"></i> Tablodan bir araç seçin.
+                </div>
+
+                <a id="btn-kiralama" href="#" class="quick-btn disabled">
+                    <i class="fa-solid fa-plus"></i> Kiralama Oluştur
+                </a>
+
+                <div class="sidebar-label">Bakım & Temizlik</div>
+                <a id="btn-bakim" href="#" class="quick-btn disabled">
+                    <i class="fa-solid fa-wrench"></i> Bakımı Başlat
+                </a>
+                <button class="quick-btn">
+                    <i class="fa-solid fa-broom"></i> Temizlik İçin İşaretle
+                </button>
+
+                <div class="sidebar-label">İadeler</div>
+                <form id="iadeForm" asp-controller="Rezervasyon" asp-action="Iade" method="post" style="width:100%;">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" id="iadeKiralamaId" value="" />
+                    <button type="submit" id="btn-iade" class="quick-btn btn-iade disabled">
+                        <i class="fa-solid fa-arrow-turn-down"></i> İade Kaydı
+                    </button>
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function selectCar(row, id, durum, kiralamaId) {
+    document.querySelectorAll('.car-row').forEach(r => r.classList.remove('selected-row'));
+    row.classList.add('selected-row');
+
+    const kiralamaBtn = document.getElementById('btn-kiralama');
+    const bakimBtn    = document.getElementById('btn-bakim');
+    const iadeBtn     = document.getElementById('btn-iade');
+    const iadeInput   = document.getElementById('iadeKiralamaId');
+    const hint        = document.getElementById('selection-hint');
+
+    const plaka = row.cells[0].innerText.trim();
+    hint.innerHTML = `<i class="fa-solid fa-car"></i> Seçili: <strong style="color:var(--text-main); margin-left:4px;">${plaka}</strong>`;
+
+    if (durum === 'Kirada' && kiralamaId) {
+        iadeInput.value = kiralamaId;
+        iadeBtn.classList.remove('disabled');
+    } else {
+        iadeInput.value = '';
+        iadeBtn.classList.add('disabled');
+    }
+
+    if (durum === 'Müsait') {
+        kiralamaBtn.href = `/Rezervasyon/RezervasyonOlustur?arabaId=${id}`;
+        kiralamaBtn.classList.remove('disabled');
+        bakimBtn.href = `/Calisan/BakimiBaslat?arabaId=${id}`;
+        bakimBtn.classList.remove('disabled');
+    } else {
+        kiralamaBtn.classList.add('disabled');
+        bakimBtn.classList.add('disabled');
+    }
+}
+</script>
+}

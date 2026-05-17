@@ -28,28 +28,28 @@
 
         <!-- Navigation -->
         <nav class="sidebar-nav">
-            <a asp-controller="Admin" asp-action="Dashboard"
+            <a asp-controller="Admin" asp-action="Anasayfa"
                class="nav-item @(ViewData["ActiveMenu"]?.ToString() == "panel" ? "active" : "")">
                 <i class="fa-solid fa-table-columns"></i>
                 <span>Panel</span>
             </a>
 
-            <a asp-controller="Vehicles" asp-action="Index"
+            <a asp-controller="Araba" asp-action="Anasayfa"
                class="nav-item @(ViewData["ActiveMenu"]?.ToString() == "filo" ? "active" : "")">
                 <i class="fa-solid fa-car"></i>
                 <span>Filo</span>
             </a>
 
-            <a asp-controller="Customers" asp-action="Index"
+            <a asp-controller="Musteri" asp-action="Listele" 
                class="nav-item @(ViewData["ActiveMenu"]?.ToString() == "musteriler" ? "active" : "")">
                 <i class="fa-solid fa-users"></i>
                 <span>Müşteriler</span>
             </a>
 
-            <a asp-controller="Reservations" asp-action="Index"
+            <a asp-controller="Rezervasyon" asp-action="Listele"
                class="nav-item @(ViewData["ActiveMenu"]?.ToString() == "kiralamar" ? "active" : "")">
                 <i class="fa-solid fa-calendar-days"></i>
-                <span>Kiralalamalar</span>
+                <span>Kiralamalar</span>
             </a>
 
             <a asp-controller="Transactions" asp-action="Index"
@@ -77,14 +77,14 @@
             <div class="sidebar-user">
                 <div class="sidebar-user-avatar">
                     @{
-                        var ad = Context.Session.GetString("UserAd") ?? "A";
-                        var soyad = Context.Session.GetString("UserSoyad") ?? "D";
+                        var ad = Context.Session.GetString("KullaniciAd");
+                        var soyad = Context.Session.GetString("KullaniciSoyad");
                     }
                     @ad[0]@soyad[0]
                 </div>
                 <div class="sidebar-user-info">
-                    <span class="sidebar-user-name">@Context.Session.GetString("UserAd") @Context.Session.GetString("UserSoyad")</span>
-                    <span class="sidebar-user-role">Süper Admin</span>
+                    <span class="sidebar-user-name">@Context.Session.GetString("KullaniciAd") @Context.Session.GetString("KullaniciSoyad")</span>
+                    <span class="sidebar-user-role">Admin</span>
                 </div>
             </div>
         </div>
@@ -112,7 +112,7 @@
                 </button>
 
                 <!-- Çıkış -->
-                <a asp-controller="Account" asp-action="Logout" class="btn-logout">
+                <a asp-controller="Giris" asp-action="CikisYap" class="btn-logout">
                     Çıkış Yap
                 </a>
             </div>

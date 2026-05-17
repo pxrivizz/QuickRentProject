@@ -32,6 +32,6 @@ public partial class Arabalar
     public string? Vin { get; set; }
 
     public string? FotoUrl { get; set; }
-
+    public string VitesTuru { get; set; }
     public virtual ICollection<Kiralamalar> Kiralamalars { get; set; } = new List<Kiralamalar>();
 }

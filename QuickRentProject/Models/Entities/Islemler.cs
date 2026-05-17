@@ -9,7 +9,7 @@ public partial class Islemler
 
     public int KiralamaFkId { get; set; }
 
-    public string IslemKodu { get; set; } = null!;
+    public string? IslemKodu { get; set; } = null!;
 
     public decimal Tutar { get; set; }
 

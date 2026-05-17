@@ -8,7 +8,7 @@ namespace QuickRentProject.Controllers
 {
     public class GirisController : Controller
     {
-        // Database Bağlantısı Burda Yapıldı!!!!.
+
         private readonly QuickRentDbContext context;
         public GirisController(QuickRentDbContext _context)
         {
@@ -50,7 +50,8 @@ namespace QuickRentProject.Controllers
                     Sifre = model.sifre,
                     Telefon = model.telefon,
                     Rol = "Müşteri",
-                    OlusturmaTarihi = DateTime.Now
+                    OlusturmaTarihi = DateTime.Now,
+                    IsActive = true
                 };
 
                 context.Kullanicilars.Add(yeniKullanici);
@@ -73,6 +74,8 @@ namespace QuickRentProject.Controllers
                 HttpContext.Session.SetString("KullaniciAd",kullanici.Ad);
                 HttpContext.Session.SetString("KullaniciSoyad",kullanici.Soyad);
                 HttpContext.Session.SetString("KullaniciRol",kullanici.Rol);
+                kullanici.SonGirisTarihi = DateTime.Now;
+                context.SaveChanges();
 
                 if (kullanici.Rol == "Admin")
                 {
@@ -84,7 +87,7 @@ namespace QuickRentProject.Controllers
                 }
                 else if (kullanici.Rol == "Calisan")
                 {
-                    return RedirectToAction("Anasayfa", "Calisan");
+                    return RedirectToAction("Anasayfa", "Araba");
                 }
                 else
                 {

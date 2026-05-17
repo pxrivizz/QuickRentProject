@@ -64,8 +64,15 @@ public partial class QuickRentDbContext : DbContext
                 .IsUnicode(false);
             entity.Property(e => e.OlusturmaTarihi).HasColumnType("datetime");
 
+
+            entity.HasOne(d => d.KiralamaFk).WithMany(p => p.Cezalars)
+                 .HasForeignKey(d => d.KiralamaFkId)
+                 .OnDelete(DeleteBehavior.ClientSetNull)
+                 .HasConstraintName("FK_Cezalar_Kiralamalar");
+
+
             entity.HasOne(d => d.Kullanici).WithOne(p => p.Cezalar)
-                .HasForeignKey<Cezalar>(d => d.Id)
+                .HasForeignKey<Cezalar>(d => d.OlusturanCalisanFkId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Cezalar_Kullanicilar");
         });
@@ -91,7 +98,7 @@ public partial class QuickRentDbContext : DbContext
             entity.HasOne(d => d.MusteriFk).WithMany(p => p.KiralamalarMusteris)
             .HasForeignKey(d => d.MusteriFkId)
             .HasConstraintName("FK_Kiralamalar_Musteriler");
-          
+
             entity.Property(e => e.Durum)
                 .HasMaxLength(50)
                 .IsUnicode(false);

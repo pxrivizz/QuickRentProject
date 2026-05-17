@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using QuickRentProject.Data;
 using QuickRentProject.Models;
+using QuickRentProject.Models.Entities;
 using QuickRentProject.Models.ViewModels;
 
 namespace QuickRentProject.Controllers
@@ -33,10 +34,10 @@ namespace QuickRentProject.Controllers
                 ArabaDurum = durum,
                 Arama = arama
             };
-
-
             return View(gidecekVeri);
         }
+
+
         [HttpGet]
         public IActionResult Listele()
         {
@@ -49,6 +50,35 @@ namespace QuickRentProject.Controllers
             return View(gonderilcekListe);
         }
 
-        
+        [HttpGet]
+        public IActionResult Duzenle(int id)
+        {;
+
+            var duzenlenecekKisi = context.Kullanicilars.FirstOrDefault(p => p.Id == id);
+
+            if (duzenlenecekKisi == null)
+            {
+                return NotFound();
+            }
+            else
+            {
+                var kisi = new Kullanicilar
+                {
+                    Id = duzenlenecekKisi.Id,
+                    Ad = duzenlenecekKisi.Ad,
+                    Soyad = duzenlenecekKisi.Soyad,
+                    Eposta = duzenlenecekKisi.Eposta,
+                    Telefon = duzenlenecekKisi.Telefon,
+                    SonGirisTarihi = duzenlenecekKisi.SonGirisTarihi,
+                    IsActive = duzenlenecekKisi.IsActive,
+                    OlusturmaTarihi = duzenlenecekKisi.OlusturmaTarihi,
+                    KiralamalarMusteris = duzenlenecekKisi.KiralamalarCalisans
+                };
+
+                return View(kisi);
+            }
+                
+        }
+
     }
 }

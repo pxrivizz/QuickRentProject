@@ -27,7 +27,14 @@
                 </div>
             </div>
             <div class="onay-araba-foto">
-                <i class="fa-solid fa-car" style="font-size:28px;color:#4a5568"></i>
+                @if (!string.IsNullOrEmpty(Model.Araba?.FotoUrl))
+                {
+                    <img src="@Model.Araba.FotoUrl" alt="Araç görseli" />
+                }
+                else
+                {
+                    <i class="fa-solid fa-car" style="font-size:28px;color:#4a5568"></i>
+                }
             </div>
         </div>
 
@@ -48,6 +55,7 @@
             @Html.AntiForgeryToken()
             <input type="hidden" asp-for="ArabaFkId" />
             <input type="hidden" asp-for="ToplamTutar" id="hiddenToplamTutar" />
+            
             <!-- Alış Tarihi -->
             <div class="onay-form-group">
                 <label>Alış Tarihi</label>
@@ -58,8 +66,32 @@
                        id="alisTarihi"
                        onchange="hesapla()" />
                 <span asp-validation-for="KiralamaTarihi" class="field-error"></span>
-            </div>
+            </div> 
 
+           <!-- eger calisan ya da admin kiralama ekleyecekse musteri listesi burda olacak ordan musteriyi sececek!!!!!!!!.
+                    bunun için rez view kısmına bir de musteri list ekle ordan tum musterileri sec. baska turlu zort.-->
+
+            @if(Context.Session.GetString("KullaniciRol") == "Calisan" || Context.Session.GetString("KullaniciRol") == "Admin")
+            {
+                <div class="onay-form-group">
+                    <label>Müşteri Seçin</label>
+                    <select asp-for="MusteriFkId" class="modern-select">
+                        <option value="">-- Lütfen Bir Müşteri Seçin --</option>
+                        @if (Model.Musteriler != null)
+                        {
+                            @foreach (var musteri in Model.Musteriler)
+                            {
+                                @if(musteri.Rol.Trim() == "Müşteri" ||musteri.Rol.Trim() == "Musteri")
+                                {
+                                    <option value="@musteri.Id">@musteri.Ad @musteri.Soyad</option>
+                                }
+                            }
+                        }
+                    </select>
+                    <span asp-validation-for="MusteriFkId" class="field-error"></span>
+                </div>
+            }
+            
             <!-- İade Tarihi -->
             <div class="onay-form-group">
                 <label>İade Tarihi</label>
@@ -174,25 +206,6 @@
     border: 1px solid rgba(239,68,68,0.25);
     border-radius: 8px; color: #f87171; font-size: 13px;
 }
-.onay-form-group { margin-bottom: 16px; }
-.onay-form-group label {
-    display: block;
-    font-size: 13px; font-weight: 500;
-    color: #8892a4;
-    margin-bottom: 7px;
-}
-.onay-input {
-    width: 100%;
-    background: #1e2535;
-    border: 1px solid #1e2d45;
-    border-radius: 8px;
-    color: #e8eaf0;
-    font-size: 14px;
-    padding: 11px 14px;
-    outline: none;
-    transition: border-color .2s;
-}
-.onay-input:focus { border-color: #3b82f6; }
 .onay-toplam {
     text-align: center;
     padding: 20px 0;
@@ -231,6 +244,75 @@
 .field-error {
     display: block; font-size: 11px;
     color: #f87171; margin-top: 4px;
+}
+
+
+
+.onay-form-group { 
+    margin-bottom: 16px; 
+    display: flex;
+    flex-direction: column;
+}
+.onay-form-group label {
+    display: block;
+    font-size: 13px; 
+    font-weight: 500;
+    color: #8892a4;
+    margin-bottom: 7px;
+}
+
+/* Tarih Inputları ve Dropdown Birebir Aynı Kalıpta (48px) */
+.modern-select, 
+.onay-input {
+    box-sizing: border-box !important;
+    height: 48px; /* Sabit yükseklik, kaymaları kesin olarak engeller */
+    width: 100%;
+    
+    background-color: #1e2535; /* Kartın içine tam uyan ton */
+    border: 1px solid #1e2d45; 
+    border-radius: 8px; 
+    
+    color: #e8eaf0; 
+    font-size: 14px;
+    font-weight: 500;
+    font-family: inherit;
+    
+    padding: 0 14px; 
+    line-height: 46px; /* İçeriği dikeyde tam ortalar (height - border) */
+    
+    outline: none;
+    transition: all 0.2s ease-in-out;
+}
+
+/* Sadece Dropdown'a Özel Ok İşareti */
+.modern-select {
+    appearance: none; 
+    -webkit-appearance: none;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238892a4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 40px;
+}
+
+/* Tarih Seçicinin Takvim İkonunu Koyu Temaya Uydurma */
+.onay-input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1) opacity(0.5); /* İkonu siyah yerine gri/beyaz yapar */
+    cursor: pointer;
+}
+
+/* Odaklanma Parlaması */
+.modern-select:focus, 
+.onay-input:focus {
+    border-color: #3b82f6; 
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
+}
+
+/* Dropdown Açıldığındaki Liste Görünümü */
+.modern-select option {
+    background-color: #1e2535;
+    color: #e8eaf0;
+    padding: 12px;
 }
 </style>
 }
